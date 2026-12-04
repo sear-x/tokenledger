@@ -1,6 +1,6 @@
 // Takes screenshots of a tokenledger page with Edge or Chrome in headless mode (no packages;
 // uses Node's built-in WebSocket and the browser's DevTools protocol). Opens only the local file.
-//   node test/screenshots.js [page.html] [out folder] [set: all|chart|readme]
+//   node test/screenshots.js [page.html] [out folder] [set: all|chart|readme|plans|sweep]
 // Defaults: ./claude-usage.html in the repo, PNGs to screenshots/ (git-ignored).
 // It captures WHATEVER page you give it: a page built from your own logs shows your real
 // project names and costs. Only commit screenshots of --demo pages (docs/ uses those).
@@ -18,6 +18,41 @@ const CHART = [
   { name: 'chart-monthly', w: 1440, scheme: 'light', full: false, act: click('#views [data-v=\"month\"]') },
   { name: 'chart-running-375', w: 375, scheme: 'light', full: false, mobile: true, h: 1100 },
 ];
+// Every chart view x every plan choice, with layout measurements (see MEASURE).
+const PREFIX = process.env.SHOT_PREFIX || '';
+const PLANS = [];
+for (const v of ['cum', 'month', 'day']) for (const p of [20, 100, 200, 0])
+  PLANS.push({ name: PREFIX + 'plans-' + ({ cum: 'running', month: 'monthly', day: 'daily' })[v] + '-' + (p || 'none'), w: 1440, scheme: 'light', full: false, measure: true,
+    act: click('#views [data-v=\"' + v + '\"]') + click('#plans [data-plan=\"' + p + '\"]') });
+// Boxes (left, top, width, height) of the parts that must not move between plan choices.
+// "plot" is the chart's plot area: the .plot rect if the page has one, else the first grid line's x span.
+const MEASURE = "(() => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(v => Math.round(v * 10) / 10); };" +
+  " const svg = document.querySelector('#main svg'), pr = svg.querySelector('.plot'), g = svg.querySelector('line');" +
+  " const plot = pr ? ['x', 'y', 'width', 'height'].map(a => +pr.getAttribute(a)) : g ? [+g.getAttribute('x1'), null, +g.getAttribute('x2') - +g.getAttribute('x1'), null] : null;" +
+  " return JSON.stringify({ plot, main: r(document.getElementById('main')), legend: r(document.getElementById('mainL')), title: r(document.getElementById('mainT')), sub: r(document.getElementById('mainS')), verdict: r(document.getElementById('verdict')), tracks: [...document.querySelectorAll('#verdict .vrow .tr')].map(r) }); })()";
+// Page-wide sweep: the same page in many states, with the boxes of its main parts.
+const MEASURE_PAGE = "(() => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top + scrollY, b.width, b.height].map(v => Math.round(v * 10) / 10); };" +
+  " const q = sel => [...document.querySelectorAll(sel)].map(r);" +
+  " return JSON.stringify({ header: r(document.querySelector('header')), ctx: r(document.getElementById('ctx')), notice: r(document.getElementById('hist')), tiles: q('#tiles .tile'), tileDl: q('#tiles .dl'), mainSec: r(document.getElementById('main').closest('section')), plot: (p => p && ['x','y','width','height'].map(a => +p.getAttribute(a)))(document.querySelector('#main .plot')), verdict: r(document.getElementById('verdict')), vtracks: q('#verdict .vrow .tr'), models: r(document.getElementById('models')), mtracks: q('#models .r .tr'), heat: r(document.getElementById('heat')), projects: r(document.getElementById('projects')), ptracks: q('#projects .r .tr'), sess: r(document.getElementById('sess')), sessT: r(document.getElementById('sessT')), tk: r(document.getElementById('tk')), dialog: r(document.getElementById('dlg').open ? document.querySelector('#dlg .dlg') : null) }); })()";
+const sw = (name, act, extra) => Object.assign({ name: PREFIX + 'sweep-' + name, w: 1440, scheme: 'light', full: true, measure: 'page', act }, extra || {});
+const SWEEP = [
+  sw('base', ''),
+  sw('7d', click('#presets [data-p=\"7d\"]')),
+  sw('month', click('#presets [data-p=\"month\"]')),
+  sw('all', click('#presets [data-p=\"all\"]')),
+  sw('project', click('#projects button[data-p]')),
+  sw('model', click('#models button[data-m]')),
+  sw('hide', click('#hide')),
+  sw('dark', '', { scheme: 'dark' }),
+  sw('notice-closed', click('#histX')),
+  sw('sort-cost', click('#sess th button[data-k=\"c\"]')),
+  sw('search-empty', "const q = document.getElementById('q'); q.value = 'zzzz-no-match'; q.dispatchEvent(new Event('input'));"),
+  sw('show-all', click('#sessMore')),
+  sw('dialog', click('#sess tbody tr[data-s]'), { full: false }),
+  sw('375-base', '', { w: 375, mobile: true }),
+  sw('375-none', click('#plans [data-plan=\"0\"]'), { w: 375, mobile: true }),
+  sw('375-monthly', click('#views [data-v=\"month\"]'), { w: 375, mobile: true }),
+];
 const README = [
   { name: 'demo-light', w: 1280, scheme: 'light', full: false, h: 860 },
   { name: 'demo-dark', w: 1280, scheme: 'dark', full: false, h: 860 },
@@ -33,7 +68,8 @@ const MAIN = [
   { name: '1440-session-detail', w: 1440, scheme: 'light', full: false, act: "document.querySelector('#sess tbody tr[data-s]').click()" },
   { name: '1440-tokens-open-7d', w: 1440, scheme: 'dark', full: true, act: "document.querySelector('#presets [data-p=\"7d\"]').click(); document.getElementById('tk').open = true" },
 ];
-const SHOTS = SET === 'chart' ? CHART : SET === 'readme' ? README : MAIN.concat(CHART);
+const SHOTS = SET === 'chart' ? CHART : SET === 'readme' ? README : SET === 'plans' ? PLANS : SET === 'sweep' ? SWEEP : MAIN.concat(CHART);
+const metrics = {};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -59,12 +95,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await cmd('Page.navigate', { url: 'about:blank' }); await sleep(150);
     await cmd('Page.navigate', { url: page + '#' + s.scheme }); await sleep(1500);
     if (s.act) { await cmd('Runtime.evaluate', { expression: s.act }); await sleep(700); }
+    if (s.measure) metrics[s.name] = JSON.parse((await cmd('Runtime.evaluate', { expression: s.measure === 'page' ? MEASURE_PAGE : MEASURE, returnByValue: true })).result.value);
     const sw = (await cmd('Runtime.evaluate', { expression: 'JSON.stringify([document.documentElement.scrollWidth, document.documentElement.clientWidth, document.documentElement.scrollHeight])', returnByValue: true })).result.value;
     const [scrollW, clientW, scrollH] = JSON.parse(sw);
     const shot = await cmd('Page.captureScreenshot', s.full ? { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: s.w, height: scrollH, scale: 1 } } : { format: 'png' });
     fs.writeFileSync(path.join(out, s.name + '.png'), Buffer.from(shot.data, 'base64'));
     console.log(s.name.padEnd(22), 'page height', scrollH, scrollW > clientW ? 'SIDEWAYS SCROLL ' + scrollW + '>' + clientW : 'no sideways scroll');
   }
+  if (Object.keys(metrics).length) { const mf = path.join(out, PREFIX + 'metrics-' + SET + '.json'); fs.writeFileSync(mf, JSON.stringify(metrics, null, 1)); console.log('measurements:', mf); }
   console.log(errors.length ? 'PAGE ERRORS:\n' + errors.join('\n') : 'no page errors');
   ws.close(); br.kill();
   await sleep(500); try { fs.rmSync(prof, { recursive: true, force: true }); } catch {}

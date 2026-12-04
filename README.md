@@ -72,7 +72,17 @@ Claude Code writes one log file per session. tokenledger looks in these places, 
 2. `~/.claude/projects`
 3. `~/.config/claude/projects`
 
-**Short history?** By default, Claude Code deletes session logs older than **30 days**. To keep more, raise `cleanupPeriodDays` in Claude Code's `settings.json`. This keeps future history, but it can't bring back days that are already deleted. The page tells you when your logs are this short.
+**Why is my history short?** Your history starts on the date of your oldest log because Claude Code deletes logs older than 30 days by default. To keep more, add `"cleanupPeriodDays": 365` to `~/.claude/settings.json` (Windows: `%USERPROFILE%\.claude\settings.json`). This doesn't bring back logs that are already deleted.
+
+For example, a `settings.json` holding only this setting looks like:
+
+```json
+{
+  "cleanupPeriodDays": 365
+}
+```
+
+When your oldest log is recent, the page shows this same notice near the top. You can dismiss it with ×; it comes back the next time you open the page.
 
 ## Cost is an estimate, not your bill
 

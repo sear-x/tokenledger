@@ -32,7 +32,7 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in oklab,var(--bg) 9
 .meta a{color:var(--mut)}
 .tbtn{font:inherit;font-size:12px;color:var(--mut);background:none;border:1px solid var(--rule);border-radius:6px;min-height:32px;padding:0 10px;cursor:pointer}
 .tbtn:hover{color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips:empty{display:none}
 .chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;color:var(--ink);background:var(--accw);border:1px solid color-mix(in oklab,var(--acc) 40%,transparent);border-radius:999px;padding:4px 12px;cursor:pointer;max-width:100%}
 .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -40,7 +40,7 @@ button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,input:focus-
 .ctx{color:var(--mut);font-size:13px;margin:16px 0 12px}
 .g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
 .c8{grid-column:span 8}.c4{grid-column:span 4}.c7{grid-column:span 7}.c5{grid-column:span 5}.c12{grid-column:1/-1}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:16px}
 .tile{background:var(--surf);border-radius:10px;padding:14px 16px 10px;display:flex;flex-direction:column}
 .cap{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:0}
 .val{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:6px 0 0;white-space:nowrap}
@@ -52,8 +52,12 @@ button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,input:focus-
 .panel{border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
 h2{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:0 0 4px;text-wrap:balance}
 .sub{color:var(--mut);margin:0 0 14px;font-size:13px}
-.verdict .big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:10px 0 2px}
-.vrow{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.verdict .big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:10px 0 2px;white-space:nowrap}
+.verdict .mult{font-size:15px;font-weight:600;margin:4px 0 8px;line-height:1.5;min-height:1.5em}
+.verdict .vs{margin:0 0 8px;min-height:4.5em}
+.verdict .note{min-height:4.5em}
+.vrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.vrow.wide{grid-template-columns:9em minmax(0,1fr) 5.2em}
 .vrow .tr{height:12px;background:var(--grid);border-radius:0 4px 4px 0;position:relative}
 .vrow .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;min-width:2px}
 .num{text-align:right;white-space:nowrap;font-weight:600}
@@ -63,7 +67,10 @@ h2{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:
 .note{color:var(--mut);font-size:12px;margin:10px 0 0}
 section{margin-top:32px}
 .hd{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin:0 0 6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin:0 0 6px;min-height:18px}
+.legend .slot{visibility:hidden}
+#mainT{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mainS{min-height:3em}
 .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .sw{width:10px;height:10px;border-radius:2px;flex:none;display:inline-block}
 .lk{width:14px;height:2px;flex:none;display:inline-block}
@@ -80,13 +87,19 @@ svg text.k{fill:var(--ink);font-weight:600}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px}
 .plan{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);white-space:nowrap}
 .warn{border:1px solid color-mix(in oklab,var(--over) 45%,transparent);background:color-mix(in oklab,var(--over) 8%,var(--bg));border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px}
-.hist{color:var(--mut);font-size:12px;margin:-6px 0 12px}
+.notice{display:flex;gap:12px;align-items:flex-start;border:1px solid color-mix(in oklab,var(--acc) 45%,transparent);border-left:4px solid var(--acc);background:var(--accw);border-radius:8px;padding:12px 14px;margin:0 0 16px;font-size:14px}
+.notice[hidden]{display:none}
+.notice p{margin:0;flex:1}
+.notice code{font-size:13px;background:var(--bg);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.notice button{flex:none;width:32px;height:32px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:16px;cursor:pointer}
 .tbtn[aria-pressed=true]{color:var(--ink);background:var(--accw);border-color:color-mix(in oklab,var(--acc) 40%,transparent)}
 .verdict{align-self:start}
 .bs{font-size:14px;font-weight:600;color:var(--mut);letter-spacing:0}
 .r{display:grid;grid-template-columns:minmax(6em,9em) minmax(0,1fr) 4.5em 3em;gap:10px;align-items:center;padding:5px 6px;margin:0 -6px;border-radius:6px;font-size:13px;cursor:pointer;border:0;background:none;color:inherit;font-family:inherit;text-align:left;width:calc(100% + 12px)}
 .r:hover{background:var(--hov)}
 .r.on{background:var(--accw)}
+.rows.filtered .r:not(.on):not(.static){opacity:.5}
+.rows.filtered .r:not(.on):not(.static):hover{opacity:1}
 .r .nm{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .r .nm span{overflow:hidden;text-overflow:ellipsis}
 .r .tr{height:12px;background:var(--grid);border-radius:0 4px 4px 0;position:relative}
@@ -116,6 +129,7 @@ td.nw{white-space:nowrap}
 .btn{font:inherit;font-size:13px;color:var(--ink);background:var(--surf);border:1px solid var(--rule);border-radius:8px;min-height:36px;padding:0 14px;cursor:pointer}
 .btn:hover{background:var(--hov)}
 .search{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--faint);border-radius:8px;padding:6px 12px;min-height:40px;width:min(280px,100%)}
+@media(min-width:601px){.sbox{min-height:400px}}
 details.tk{border:1px solid var(--rule);border-radius:10px;padding:0 18px}
 details.tk summary{cursor:pointer;padding:14px 0;font-size:16px;font-weight:600;list-style-position:outside}
 details.tk summary span{color:var(--mut);font-weight:400;font-size:13px;margin-left:8px}
@@ -143,7 +157,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 .empty{color:var(--mut);padding:18px 0}
 @media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.rows.two{grid-template-columns:1fr}}
 @media(max-width:960px){.c8,.c4,.c7,.c5{grid-column:1/-1}.as{grid-template-columns:1fr 1fr}.sm{grid-template-columns:1fr 1fr}}
-@media(max-width:700px){.g{gap:20px}.meta{margin-left:0}.as{grid-template-columns:1fr}.save{grid-template-columns:1fr}.dfig{grid-template-columns:1fr 1fr}.fig{height:260px}.heat{grid-template-columns:2.2em repeat(24,minmax(0,1fr));gap:1px}.heat .hh{font-size:10px}}
+@media(max-width:700px){#mainS{min-height:6em}#mainL{min-height:40px}.g{gap:20px}.meta{margin-left:0}.as{grid-template-columns:1fr}.save{grid-template-columns:1fr}.dfig{grid-template-columns:1fr 1fr}.fig{height:260px}.heat{grid-template-columns:2.2em repeat(24,minmax(0,1fr));gap:1px}.heat .hh{font-size:10px}}
 @media(max-width:600px){.val{font-size:28px}.tile{padding:12px}.sm{grid-template-columns:1fr}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start;max-width:none}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-weight:400}.stack .cb{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){#tip{transition:none}}
 </style>
@@ -156,14 +170,14 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
       <button data-p="7d">7 days</button><button data-p="30d">30 days</button><button data-p="month">This month</button><button data-p="all">All</button>
     </div>
     <div class="meta"><span id="asof"></span><a href="#assumptions">API list prices, not your bill</a><button class="tbtn" id="hide" aria-pressed="false" title="Replace project names and session titles, for screenshots">Hide names</button><button class="tbtn" id="theme" aria-label="Colour theme">Auto</button></div>
+    <div class="chips" id="chips"></div>
   </div>
-  <div class="chips" id="chips"></div>
 </div></header>
 
 <main class="w">
   <p class="ctx" id="ctx"></p>
   <p class="warn" id="warn" hidden></p>
-  <p class="hist" id="hist" hidden></p>
+  <div class="notice" id="hist" role="note" hidden><p id="histT"></p><button id="histX" aria-label="Dismiss this notice">×</button></div>
   <div class="g">
     <div class="c12 tiles" id="tiles"></div>
 
@@ -195,7 +209,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
     <section class="c12">
       <div class="hd"><div><h2 id="sessT">Sessions</h2><p class="sub">Click a session for its models and a timeline of its replies.</p></div>
         <input class="search" id="q" type="search" placeholder="Search sessions" aria-label="Search sessions by title or project"></div>
-      <div class="scroll"><table class="stack" id="sess"></table></div>
+      <div class="scroll sbox"><table class="stack" id="sess"></table></div>
       <div style="margin-top:12px"><button class="btn" id="sessMore"></button></div>
     </section>
 
@@ -236,6 +250,7 @@ const fDay = ts => { const d = new Date(ts); return d.getDate() + ' ' + MON[d.ge
 const fWhen = ts => { const d = new Date(ts); return fDay(ts) + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const usd = x => x >= 100 ? '$' + Math.round(x).toLocaleString('en-US') : x > 0 && x < 0.01 ? '<$0.01' : '$' + x.toFixed(2);
 const tok = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(Math.round(n));
+const usdG = vals => { const big = Math.max(0, ...vals) >= 1000; return x => big ? '$' + Math.round(x).toLocaleString('en-US') : x > 0 && x < 0.01 ? '<$0.01' : '$' + x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 const exact = n => Math.round(n).toLocaleString('en-US');
 const pct = x => (x > 0 && x < 0.005 ? '<1' : Math.round(x * 100)) + '%';
 const dur = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : m < 1440 ? Math.floor(m / 60) + ' h ' + pad(m % 60) + ' min' : (m / 1440).toFixed(1) + ' days'; };
@@ -249,14 +264,14 @@ const pName = p => S.hide ? 'Project ' + (p + 1) : projShort(D.projects[p]);
 const pPath = p => S.hide ? 'Project ' + (p + 1) : D.projects[p];
 const sTitle = s => S.hide ? 'Session ' + (s + 1) : D.sessions[s][0];
 const planCost = (plan, days) => plan * days / PM;
-const include = k => (S.project === null || D.sessions[C.s[k]][1] === S.project) && (S.model === null || C.m[k] === S.model);
+const include = (k, skip) => (S.project === null || skip === 'project' || D.sessions[C.s[k]][1] === S.project) && (S.model === null || skip === 'model' || C.m[k] === S.model);
 
 // Aggregate rows in [a, b] (b inclusive) that pass the filters.
-function agg(a, b, detail) {
+function agg(a, b, detail, skip) {
   const M = D.models.length, A = { cost: 0, nc: 0, i: 0, o: 0, w: 0, r: 0, n: 0, days: new Map(), models: D.models.map(() => ({ c: 0, t: 0, n: 0 })) };
   if (detail) { A.heat = Array.from({ length: 7 }, () => new Float64Array(24)); A.proj = new Map(); A.sess = new Map(); }
   for (let k = 0; k < N; k++) {
-    const t = TS[k]; if (t < a || t > b || !include(k)) continue;
+    const t = TS[k]; if (t < a || t > b || !include(k, skip)) continue;
     const c = COST[k], m = C.m[k], tk = C.i[k] + C.o[k] + C.w[k] + C.r[k];
     A.cost += c; A.nc += C.n[k] / 1e6; A.i += C.i[k]; A.o += C.o[k]; A.w += C.w[k]; A.r += C.r[k]; A.n++;
     const mm = A.models[m]; mm.c += c; mm.t += tk; mm.n++;
@@ -285,10 +300,12 @@ function mount(el, draw) { const svg = el.querySelector('svg'); if (el._ro) el._
 function step(max, n) { const raw = max / n || 1, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
 const topPath = (x, y, w, h, r) => { r = Math.min(r, w / 2, h); return 'M' + x + ',' + (y + h) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h) + 'Z'; };
 
-let R, CUR, PREV, DAYS;
+let R, CUR, PREV, DAYS, ALLM, ALLP, histClosed = false;
 function render() {
   R = P.rangeFor(S.preset, ASOF, FIRST);
   CUR = agg(R.start, R.end, true);
+  ALLM = S.model === null ? CUR : agg(R.start, R.end, false, 'model');   // model list ignores the model filter
+  ALLP = S.project === null ? CUR : agg(R.start, R.end, true, 'project'); // project list ignores the project filter
   PREV = R.prevOk ? agg(R.prevStart, R.prevEnd - 1, false) : null;
   DAYS = dayList(R.start, R.end);
   document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.preset));
@@ -315,8 +332,8 @@ function header() {
   if (un.length) $('warn').innerHTML = '<b>' + exact(sum(un.map(x => x[1]))) + ' replies from models without a known price</b> (' + un.map(x => esc(x[0])).join(', ') + ') are counted as $0, so the totals are too low. Add the model to <code>lib/rates.js</code> and run tokenledger again.';
   // Short history: Claude Code deletes old logs, by default after 30 days.
   const short = N && ASOF - FIRST < 45 * 864e5;
-  $('hist').hidden = !short;
-  if (short) $('hist').textContent = 'Your logs only go back to ' + fDay(FIRST) + '. Claude Code deletes session logs after 30 days unless cleanupPeriodDays is raised in its settings; raising it keeps future history but cannot bring back days already deleted.';
+  $('hist').hidden = !short || histClosed;
+  if (short) $('histT').innerHTML = '<b>Your history starts ' + fDay(FIRST) + ' ' + new Date(FIRST).getFullYear() + '</b> because Claude Code deletes logs older than 30 days by default. To keep more, add <code>"cleanupPeriodDays": 365</code> to <code>~/.claude/settings.json</code> (Windows: <code>%USERPROFILE%\\.claude\\settings.json</code>). This doesn\'t bring back logs that are already deleted.';
 }
 
 function spark(el, pts, opt) {
@@ -371,34 +388,34 @@ function verdict() {
   const A = CUR, n = DAYS.length, plan = S.plan, perDay = A.cost / n;
   const plans = [20, 100, 200].map(p => [p, planCost(p, n)]);
   const max = Math.max(A.cost, ...plans.map(x => x[1])) || 1;
-  let big, sentence;
-  if (plan) {
-    const pc = planCost(plan, n);
-    big = fmtX(A.cost / pc) + ' <span class="bs">the $' + plan + ' plan price</span>';
-    sentence = A.cost > pc
-      ? 'Paying per token would have cost ' + usd(A.cost) + ' for these ' + n + ' days. The $' + plan + ' plan costs about ' + usd(pc) + ' for the same span, so on price the plan is the better deal.'
-      : 'Paying per token would have cost ' + usd(A.cost) + ' for these ' + n + ' days, less than the $' + plan + ' plan\'s ' + usd(pc) + '. On price alone, paying per token would be cheaper.';
-  } else {
-    big = usd(A.cost) + ' <span class="bs">at API prices</span>';
-    sentence = 'No plan picked. The bars compare your use with each plan over the same ' + n + ' days.';
-  }
-  if (S.project !== null || S.model !== null) sentence += ' This counts only the filtered use; a plan covers all of it.';
-  const row = (lbl, v, col, b) => '<div class="vrow"><span' + (b ? ' style="font-weight:600"' : '') + '>' + lbl + '</span><span class="tr"><i style="width:' + (v / max * 100) + '%;background:' + col + '"></i></span><span class="num">' + usd(v) + '</span></div>';
-  const over = plan && A.cost > planCost(plan, n);
-  $('verdict').innerHTML = '<h2>Is a plan worth it?</h2><p class="big">' + big + '</p>' +
-    '<p style="margin:0 0 8px">' + sentence + '</p>' +
-    row('Your use', A.cost, over ? 'var(--over)' : 'var(--acc)', true) + plans.map(([p, c]) => row('$' + p + ' plan', c, p === plan ? 'var(--ink)' : 'var(--faint)', p === plan)).join('') +
-    '<div class="pace"><div><b>' + usd(perDay) + '</b><small>per day</small></div><div><b>' + usd(perDay * 7) + '</b><small>per week</small></div><div><b>' + usd(perDay * PM) + '</b><small>per month</small></div></div>' +
-    '<p class="note">At this range\'s pace, averaged over all ' + n + ' days. Plans have usage limits; this compares price only.</p>';
+  const fm = usdG([A.cost, ...plans.map(x => x[1])]), fp = usdG([perDay * PM]);
+  const pc = plan ? planCost(plan, n) : 0;
+  // Line 2 and the sentence always exist, so the panel keeps its shape.
+  const mult = plan ? fmtX(A.cost / pc) + ' the $' + plan + ' plan price' : 'No plan selected';
+  const sentence = !plan ? 'Pick a plan above to compare. The bars show what each plan costs for the same ' + n + ' days.'
+    : A.cost > pc ? 'For these ' + n + ' days, paying per token would cost more than the $' + plan + ' plan. On price alone, the plan is the better deal.'
+    : 'For these ' + n + ' days, paying per token would cost less than the $' + plan + ' plan. On price alone, paying per token is cheaper.';
+  const filtered = S.project !== null || S.model !== null;
+  const row = (lbl, v, col, b) => '<div class="vrow"><span' + (b ? ' style="font-weight:600"' : '') + '>' + lbl + '</span><span class="tr"><i style="width:' + (v / max * 100) + '%;background:' + col + '"></i></span><span class="num">' + fm(v) + '</span></div>';
+  $('verdict').innerHTML = '<h2>Is a plan worth it?</h2><p class="big">' + fm(A.cost) + ' <span class="bs">at API prices</span></p>' +
+    '<p class="mult">' + mult + '</p><p class="vs">' + sentence + '</p>' +
+    row('Your use', A.cost, 'var(--acc)', true) + plans.map(([p, c]) => row('$' + p + ' plan', c, p === plan ? 'var(--ink)' : 'var(--faint)', p === plan)).join('') +
+    '<div class="pace"><div><b>' + fp(perDay) + '</b><small>per day</small></div><div><b>' + fp(perDay * 7) + '</b><small>per week</small></div><div><b>' + fp(perDay * PM) + '</b><small>per month</small></div></div>' +
+    '<p class="note">At this range\'s pace, averaged over all ' + n + ' days. Plans have usage limits; this compares price only.' + (filtered ? ' Filtered: this counts only part of your use, but a plan covers all of it.' : '') + '</p>';
 }
+
+// The chart frame: the same margins in every view and plan choice, so the plot area never
+// moves. The right gutter is always reserved for the end-of-line labels.
+function frame(W, H) { const narrow = W < 520, mL = 48, mR = narrow ? 8 : 104, mT = 20, mB = 24; return { narrow, mL, mR, mT, mB, PW: W - mL - mR, PH: H - mT - mB }; }
+const plotRect = F => '<rect class="plot" x="' + F.mL + '" y="' + F.mT + '" width="' + F.PW + '" height="' + F.PH + '" fill="none"/>';
 
 // Stacked bars by model. B = [{ a, label, vals }]; ref = { amt, label } or null.
 function drawBars(svg, W, H, B, opt) {
-  const narrow = W < 520, mL = 44, mR = opt.ref && !narrow ? 84 : 8, mT = 16, mB = 24, PW = W - mL - mR, PH = H - mT - mB;
+  const F = frame(W, H), { narrow, mL, mR, mT, mB, PW, PH } = F;
   const tot = B.map(b => sum(b.vals)), peak = Math.max(0, ...tot), peakI = tot.indexOf(peak);
   const max = Math.max(peak, opt.ref ? opt.ref.amt : 0) * 1.1 || 1, st = step(max, narrow ? 3 : 4);
   const n = B.length, slot = PW / Math.max(1, n), bw = Math.min(opt.wide ? 56 : 24, slot * 0.72), y = v => mT + PH - v / max * PH;
-  let s = '';
+  let s = plotRect(F);
   for (let g = 0; g <= max; g += st) s += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--grid)"/><text x="' + (mL - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + usd(g).replace('.00', '') + '</text>';
   if (opt.noLogs > 0) s += '<rect x="' + mL + '" y="' + mT + '" width="' + (slot * opt.noLogs) + '" height="' + PH + '" fill="var(--grid)" opacity=".6"/>' + (slot * opt.noLogs > 60 ? '<text x="' + (mL + slot * opt.noLogs / 2) + '" y="' + (mT + 16) + '" text-anchor="middle">no logs</text>' : '');
   B.forEach((b, i) => {
@@ -424,6 +441,7 @@ function drawBars(svg, W, H, B, opt) {
 function mainChart() {
   const A = CUR, el = $('main'), v = S.view, plan = S.plan, M = D.models.length, pl = '$' + plan + ' plan';
   const used = MORD.filter(m => A.models[m].n > 0);
+  const planSlot = txt => plan ? '<span>' + lk('var(--ink)') + txt + '</span>' : '<span class="slot" aria-hidden="true">' + lk('var(--ink)') + 'plan</span>';
   const modelLegend = used.map(m => '<span><i class="sw" style="background:' + mCol(m) + '"></i>' + esc(mName(m)) + '</span>').join('');
   const dayVals = DAYS.map(d => { const x = A.days.get(dKey(d)); return x ? x.c : new Float64Array(M); });
   const tot = dayVals.map(sum);
@@ -432,13 +450,13 @@ function mainChart() {
   if (v === 'cum') {
     const n = DAYS.length; let r = 0; const cum = tot.map(c => r += c), pc = plan ? planCost(plan, n) : 0;
     $('mainT').textContent = plan ? 'Running total vs. the ' + pl : 'Running total';
-    $('mainS').textContent = 'Steeper = heavier day. ' + (plan ? 'The straight line is what the ' + pl + ' costs over the same days, about ' + usd(planCost(plan, 1)) + ' a day.' : 'Pick a plan above to draw its line.');
-    $('mainL').innerHTML = '<span>' + lk('var(--acc)') + 'Your running total, API prices</span>' + (plan ? '<span>' + lk('var(--ink)') + pl + ', prorated</span>' : '');
+    $('mainS').textContent = 'Steeper = heavier day. ' + (plan ? 'The dashed line is what the ' + pl + ' costs over the same days (about ' + usd(planCost(plan, 1)) + ' a day).' : 'Pick a plan above to draw its line.');
+    $('mainL').innerHTML = '<span>' + lk('var(--acc)') + 'Your running total, API prices</span>' + planSlot(pl + ', prorated');
     mount(el, (svg, W, H) => {
-      const narrow = W < 520, mL = 44, mR = narrow ? 8 : 96, mT = 16, mB = 24, PW = W - mL - mR, PH = H - mT - mB;
+      const F = frame(W, H), { narrow, mL, mR, mT, mB, PW, PH } = F;
       const max = Math.max(r, pc) * 1.1 || 1, st = step(max, 4);
       const x = i => mL + i / n * PW, y = val => mT + PH - val / max * PH;
-      let s = '';
+      let s = plotRect(F);
       for (let g = 0; g <= max; g += st) s += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--grid)"/><text x="' + (mL - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + usd(g).replace('.00', '') + '</text>';
       const path = 'M' + x(0) + ',' + y(0) + cum.map((c, i) => ' L' + x(i + 1) + ',' + y(c)).join('');
       s += '<path d="' + path + ' L' + x(n) + ',' + y(0) + 'Z" fill="var(--accw)"/><path d="' + path + '" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>';
@@ -447,9 +465,9 @@ function mainChart() {
       if (plan && Math.abs(yU - yP) < 18) { if (yU <= yP) yP = yU + 18; else yU = yP + 18; }
       const lx = narrow ? x(n) - 6 : x(n) + 8, anchor = narrow ? 'end' : 'start';
       if (plan) s += '<line x1="' + x(0) + '" y1="' + y(0) + '" x2="' + x(n) + '" y2="' + y(pc) + '" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>' +
-        '<text class="k" x="' + lx + '" y="' + ((narrow ? yP - 8 : yP) + 4) + '" text-anchor="' + anchor + '">' + pl + ' ' + usd(pc) + '</text>';
+        '<text class="k" x="' + lx + '" y="' + ((narrow ? yP - 8 : yP) + 4) + '" text-anchor="' + anchor + '">' + pl + ' ' + usdG([r, pc])(pc) + '</text>';
       s += '<circle cx="' + x(n) + '" cy="' + y(r) + '" r="4" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>' +
-        '<text class="k" x="' + lx + '" y="' + ((narrow ? yU - 8 : yU) + 4) + '" text-anchor="' + anchor + '">You ' + usd(r) + '</text>';
+        '<text class="k" x="' + lx + '" y="' + ((narrow ? yU - 8 : yU) + 4) + '" text-anchor="' + anchor + '">You ' + usdG([r, pc])(r) + '</text>';
       if (plan && pc > 0 && r > 0) { // the gap, annotated mid-chart
         const ratio = r / pc, msg = ratio >= 1 ? fmtX(ratio) + ' the plan so far' : Math.round(ratio * 100) + '% of the plan so far';
         s += '<text class="k" x="' + (mL + 8) + '" y="' + (mT + 14) + '" style="font-size:14px">' + msg + '</text>';
@@ -466,8 +484,8 @@ function mainChart() {
     const active = tot.filter(t => t > 0).length, per = plan ? planCost(plan, 1) : 0, above = tot.filter(t => t > per && t > 0).length;
     const peak = Math.max(0, ...tot), peakI = tot.indexOf(peak);
     $('mainT').textContent = 'Daily cost by model';
-    $('mainS').textContent = (plan ? 'Plan ≈ ' + usd(per) + '/day · ' + above + ' of ' + active + ' active days were above it. ' : '') + (peak ? 'Busiest day: ' + fDay(DAYS[peakI]) + ', ' + usd(peak) + '.' : '');
-    $('mainL').innerHTML = modelLegend;
+    $('mainS').textContent = (plan ? 'Plan ≈ ' + usd(per) + '/day · ' + above + ' of ' + active + ' active days were above it. ' : '') + (peak ? 'Busiest day: ' + fDay(DAYS[peakI]) + ', ' + usd(peak) + '.' : 'No use in this range.') + (plan ? '' : ' Pick a plan above to compare days with its daily price.');
+    $('mainL').innerHTML = modelLegend + '<span class="slot" aria-hidden="true">' + lk('var(--ink)') + 'plan</span>';
     const firstI = DAYS.findIndex(d => P.addDays(d, 1) > logStart);
     const B = DAYS.map((d, i) => ({ label: fDay(d), tip: fDay(d), vals: dayVals[i] }));
     mount(el, (svg, W, H) => drawBars(svg, W, H, B, { noLogs: firstI, ref: null }));
@@ -481,18 +499,19 @@ function mainChart() {
     const part = i === 0 && P.dayStart(FIRST) > mo.a ? ' (from ' + new Date(FIRST).getDate() + ')' : i === months.length - 1 ? ' (to ' + new Date(ASOF).getDate() + ')' : '';
     return { label: mn + part, tip: mn + ' ' + yr + part, vals: mo.vals }; });
   $('mainT').textContent = 'Monthly cost by model';
-  $('mainS').textContent = 'Every logged month; the range buttons do not apply here. ' + (plan ? 'The dashed line is the ' + pl + '\'s monthly price. ' : '') + (months.length > 1 || P.dayStart(FIRST) > months[0].a ? 'Partial months are marked.' : '');
-  $('mainL').innerHTML = modelLegend + (plan ? '<span>' + lk('var(--ink)') + pl + ' per month</span>' : '');
+  $('mainS').textContent = 'Every logged month (the range buttons don\'t apply); partial months are marked. ' + (plan ? 'The dashed line is the ' + pl + '\'s monthly price.' : 'Pick a plan above to draw its price.');
+  $('mainL').innerHTML = modelLegend + planSlot(pl + ' per month');
   mount(el, (svg, W, H) => drawBars(svg, W, H, B, { wide: true, ref: plan ? { amt: plan, label: pl } : null }));
 }
 
 function rowsHtml(list, total, kind) {
-  const max = Math.max(...list.map(x => x.c), 0) || 1;
-  return list.map(x => '<button class="r' + (x.static ? ' static' : '') + (x.on ? ' on' : '') + '" data-' + kind + '="' + (x.id === undefined ? '' : x.id) + '"' + (x.static ? ' tabindex="-1"' : '') + '><span class="nm">' + (x.col ? '<i class="sw" style="background:' + x.col + '"></i>' : '') + '<span>' + esc(x.name) + '</span></span><span class="tr"><i style="width:' + (x.c / max * 100) + '%;background:' + (x.col || 'var(--acc)') + '"></i></span><span class="num">' + usd(x.c) + '</span><span class="num" style="color:var(--mut);font-weight:400">' + pct(x.c / (total || 1)) + '</span></button>').join('');
+  const max = Math.max(...list.map(x => x.c), 0) || 1, fm = usdG(list.map(x => x.c));
+  return list.map(x => '<button class="r' + (x.static ? ' static' : '') + (x.on ? ' on' : '') + '" data-' + kind + '="' + (x.id === undefined ? '' : x.id) + '"' + (x.static ? ' tabindex="-1"' : '') + '><span class="nm">' + (x.col ? '<i class="sw" style="background:' + x.col + '"></i>' : '') + '<span>' + esc(x.name) + '</span></span><span class="tr"><i style="width:' + (x.c / max * 100) + '%;background:' + (x.col || 'var(--acc)') + '"></i></span><span class="num">' + fm(x.c) + '</span><span class="num" style="color:var(--mut);font-weight:400">' + pct(x.c / (total || 1)) + '</span></button>').join('');
 }
 function models() {
-  const A = CUR, list = MORD.filter(m => A.models[m].n > 0).map(m => ({ id: m, name: mName(m), c: A.models[m].c, col: mCol(m), on: S.model === m, x: A.models[m] })).sort((a, b) => b.c - a.c);
+  const A = ALLM, list = MORD.filter(m => A.models[m].n > 0).map(m => ({ id: m, name: mName(m), c: A.models[m].c, col: mCol(m), on: S.model === m, x: A.models[m] })).sort((a, b) => b.c - a.c);
   $('modT').textContent = list.length ? list[0].name + ' is ' + pct(list[0].c / (A.cost || 1)) + ' of the cost' : 'Model mix';
+  $('models').classList.toggle('filtered', S.model !== null);
   $('models').innerHTML = list.length ? rowsHtml(list, A.cost, 'm') : '<p class="empty">No use in this range.</p>';
   $('models').querySelectorAll('button').forEach(b => { const m = +b.dataset.m, x = A.models[m];
     b.onclick = () => { S.model = S.model === m ? null : m; render(); };
@@ -519,10 +538,13 @@ function heat() {
 }
 
 function projects() {
-  const A = CUR, all = [...A.proj].map(([p, v]) => ({ id: p, name: pName(p), c: v.c, on: S.project === p })).sort((a, b) => b.c - a.c);
-  const top = all.slice(0, 8), rest = all.slice(8);
+  const A = ALLP, all = [...A.proj].map(([p, v]) => ({ id: p, name: pName(p), c: v.c, on: S.project === p })).sort((a, b) => b.c - a.c);
+  // Top 8, plus the selected project if it is further down, so it stays visible.
+  let top = all.slice(0, 8); const selI = all.findIndex(x => x.on); if (selI >= 8) top = all.slice(0, 7).concat(all[selI]);
+  const rest = all.filter(x => !top.includes(x));
   if (rest.length) top.push({ name: rest.length + ' other projects', c: sum(rest.map(x => x.c)), static: true, col: 'var(--faint)' });
   $('projT').textContent = all.length > 3 ? 'Top 3 projects: ' + pct(sum(all.slice(0, 3).map(x => x.c)) / (A.cost || 1)) + ' of the cost' : 'Projects';
+  $('projects').classList.toggle('filtered', S.project !== null);
   $('projects').innerHTML = top.length ? rowsHtml(top, A.cost, 'p') : '<p class="empty">No use in this range.</p>';
   $('projects').querySelectorAll('button').forEach(b => { if (b.classList.contains('static')) { hover(b, () => rest.slice(0, 12).map(x => esc(x.name) + ' ' + usd(x.c)).join('<br>') + (rest.length > 12 ? '<br>and ' + (rest.length - 12) + ' more' : '')); return; }
     const p = +b.dataset.p, v = A.proj.get(p);
@@ -537,16 +559,16 @@ function sessions() {
   const n = list.length;
   if (q) list = list.filter(x => x.title.toLowerCase().includes(q) || x.proj.toLowerCase().includes(q));
   list.sort((a, b) => { const x = a[S.sort], y = b[S.sort]; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * S.dir; });
-  const maxC = Math.max(...list.map(x => x.c), 0) || 1, big = [...A.sess.values()].sort((a, b) => b.c - a.c)[0];
-  $('sessT').textContent = n ? n + ' session' + (n === 1 ? '' : 's') + (big && n > 1 ? '; the costliest was ' + usd(big.c) : '') : 'Sessions';
+  const fm = usdG(list.map(x => x.c)), maxC = Math.max(...list.map(x => x.c), 0) || 1, big = [...A.sess.values()].sort((a, b) => b.c - a.c)[0];
+  $('sessT').textContent = n ? n + ' session' + (n === 1 ? '' : 's') + (big && n > 1 ? '; the costliest was ' + usdG([...A.sess.values()].map(x => x.c))(big.c) : '') : 'Sessions';
   const shown = S.all || q ? list : list.slice(0, 10);
   const ar = k => k === S.sort ? (S.dir > 0 ? ' ↑' : ' ↓') : '';
   $('sess').innerHTML = '<thead><tr>' + COLS.map(c => '<th class="' + (c[2] ? 'n' : '') + '">' + (c[0] === 'mix' ? c[1] : '<button data-k="' + c[0] + '">' + c[1] + ar(c[0]) + '</button>') + '</th>').join('') + '</tr></thead><tbody>' +
-    (shown.length ? shown.map(x => { const tm = sum(x.m) || 1; return '<tr tabindex="0" data-s="' + x.s + '"><td class="nw" data-l="Started">' + fWhen(x.start) + '</td><td data-l="Project">' + esc(x.proj) + '</td><td class="t" data-l="Session">' + esc(x.title) + '</td><td class="n nw" data-l="Duration">' + dur(x.dur) + '</td><td class="n" data-l="Cost"><span class="cb"><i style="width:' + Math.max(2, x.c / maxC * 64) + 'px"></i><b>' + usd(x.c) + '</b></span></td><td class="n" data-l="Tokens">' + tok(x.t) + '</td><td data-l="Models"><span class="mix" title="' + esc(MORD.filter(m => x.m[m]).map(m => mName(m) + ' ' + x.m[m]).join(', ')) + '">' + MORD.filter(m => x.m[m]).map(m => '<i style="flex:' + x.m[m] / tm + ';background:' + mCol(m) + '"></i>').join('') + '</span></td></tr>'; }).join('')
+    (shown.length ? shown.map(x => { const tm = sum(x.m) || 1; return '<tr tabindex="0" data-s="' + x.s + '"><td class="nw" data-l="Started">' + fWhen(x.start) + '</td><td data-l="Project">' + esc(x.proj) + '</td><td class="t" data-l="Session">' + esc(x.title) + '</td><td class="n nw" data-l="Duration">' + dur(x.dur) + '</td><td class="n" data-l="Cost"><span class="cb"><i style="width:' + Math.max(2, x.c / maxC * 64) + 'px"></i><b>' + fm(x.c) + '</b></span></td><td class="n" data-l="Tokens">' + tok(x.t) + '</td><td data-l="Models"><span class="mix" title="' + esc(MORD.filter(m => x.m[m]).map(m => mName(m) + ' ' + x.m[m]).join(', ')) + '">' + MORD.filter(m => x.m[m]).map(m => '<i style="flex:' + x.m[m] / tm + ';background:' + mCol(m) + '"></i>').join('') + '</span></td></tr>'; }).join('')
       : '<tr><td colspan="7" class="empty">No sessions match.</td></tr>') + '</tbody>';
   $('sess').querySelectorAll('th button').forEach(b => b.onclick = () => { const k = b.dataset.k; if (S.sort === k) S.dir = -S.dir; else { S.sort = k; S.dir = (k === 'title' || k === 'proj') ? 1 : -1; } sessions(); });
   $('sess').querySelectorAll('tbody tr[data-s]').forEach(tr => { const go = () => openSession(+tr.dataset.s); tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
-  $('sessMore').style.display = !q && list.length > 10 ? '' : 'none';
+  $('sessMore').style.visibility = !q && list.length > 10 ? '' : 'hidden'; // keeps its space so nothing below moves
   $('sessMore').textContent = S.all ? 'Show top 10' : 'Show all ' + list.length;
 }
 
@@ -560,7 +582,7 @@ function openSession(s) {
     '<div class="legend">' + used.map(m => '<span><i class="sw" style="background:' + mCol(m) + '"></i>' + esc(mName(m)) + '</span>').join('') + '<span>Hollow dot = subagent reply</span></div>' +
     '<div class="fig" id="tl" style="height:200px"><svg role="img" aria-label="Running cost of this session, one dot per reply"></svg></div>' +
     '<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Model</th><th class="n">Replies</th><th class="n">Input</th><th class="n">Output</th><th class="n">Cache write</th><th class="n">Cache read</th><th class="n">Cost</th></tr></thead><tbody>' +
-    used.map(m => { const p = per[m]; return '<tr style="cursor:default"><td>' + esc(mName(m)) + '</td><td class="n">' + p.n + '</td><td class="n">' + tok(p.i) + '</td><td class="n">' + tok(p.o) + '</td><td class="n">' + tok(p.w) + '</td><td class="n">' + tok(p.r) + '</td><td class="n"><b>' + usd(p.c) + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
+    used.map(m => { const p = per[m], fm = usdG(used.map(u => per[u].c)); return '<tr style="cursor:default"><td>' + esc(mName(m)) + '</td><td class="n">' + p.n + '</td><td class="n">' + tok(p.i) + '</td><td class="n">' + tok(p.o) + '</td><td class="n">' + tok(p.w) + '</td><td class="n">' + tok(p.r) + '</td><td class="n"><b>' + fm(p.c) + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
   if (!$('dlg').open) $('dlg').showModal();
   mount($('tl'), (svg, W, H) => {
     const mL = 44, mR = 12, mT = 12, mB = 22, t0 = V.a, t1 = Math.max(V.b, V.a + 60000), x = t => mL + (t - t0) / (t1 - t0) * (W - mL - mR);
@@ -585,10 +607,10 @@ function tokens() {
       svg.innerHTML = '<line x1="0" x2="' + W + '" y1="' + (H - 1) + '" y2="' + (H - 1) + '" stroke="var(--faint)"/>' + vals.map((v, j) => v ? '<path d="' + topPath(j * slot + (slot - bw) / 2, (H - 2) - v / max * (H - 14), bw, v / max * (H - 14), 2) + '" fill="var(--acc)"/>' : '').join('') +
         '<text x="0" y="10">peak ' + tok(max) + '</text>' + vals.map((v, j) => '<rect class="hit" tabindex="-1" data-j="' + j + '" x="' + j * slot + '" y="0" width="' + slot + '" height="' + H + '" fill="transparent"/>').join('');
       svg.querySelectorAll('.hit').forEach(h => { const j = +h.dataset.j; hover(h, () => '<b>' + exact(vals[j]) + '</b> ' + k[0].toLowerCase() + ' tokens<br>' + fDay(DAYS[j])); }); }); });
-  const max = Math.max(A.nc, A.cost) || 1;
+  const max = Math.max(A.nc, A.cost) || 1, fs = usdG([A.nc, A.cost]);
   $('save').innerHTML = '<div><p class="cap">Saved by prompt caching</p><p class="val">' + usd(Math.max(0, saved)) + '</p><p class="unit">USD in this range</p></div><div>' +
-    '<div class="vrow"><span>Without caching</span><span class="tr"><i style="width:' + (A.nc / max * 100) + '%;background:var(--faint)"></i></span><span class="num">' + usd(A.nc) + '</span></div>' +
-    '<div class="vrow"><span>With caching</span><span class="tr"><i style="width:' + (A.cost / max * 100) + '%;background:var(--acc)"></i></span><span class="num">' + usd(A.cost) + '</span></div>' +
+    '<div class="vrow wide"><span>Without caching</span><span class="tr"><i style="width:' + (A.nc / max * 100) + '%;background:var(--faint)"></i></span><span class="num">' + fs(A.nc) + '</span></div>' +
+    '<div class="vrow wide"><span>With caching</span><span class="tr"><i style="width:' + (A.cost / max * 100) + '%;background:var(--acc)"></i></span><span class="num">' + fs(A.cost) + '</span></div>' +
     '<p class="note">"Without caching" bills every cached token as plain input at the same model\'s price.</p></div>';
 }
 
@@ -616,6 +638,7 @@ $('presets').querySelectorAll('button').forEach(b => b.onclick = () => { S.prese
 $('views').querySelectorAll('button').forEach(b => b.onclick = () => { S.view = b.dataset.v; render(); });
 $('plans').querySelectorAll('button').forEach(b => b.onclick = () => { S.plan = +b.dataset.plan; render(); });
 $('hide').onclick = () => { S.hide = !S.hide; render(); if ($('dlg').open) $('dlg').close(); };
+$('histX').onclick = () => { histClosed = true; $('hist').hidden = true; };
 $('sessMore').onclick = () => { S.all = !S.all; sessions(); };
 $('q').oninput = () => sessions();
 $('dlgX').onclick = () => $('dlg').close();

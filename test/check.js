@@ -181,5 +181,31 @@ const eq = (a, b, msg) => { assert.deepStrictEqual(a, b, msg); passed++; };
     o = io(); eq(await cli.main(['--help'], o), 0, '--help'); eq(o.out[0].includes('--demo'), true, 'help lists options');
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 
+
+  // 6. Layout stays put across plan choices and views (the page source; screenshots measure the rest).
+  {
+    const page = fs.readFileSync(path.join(__dirname, '..', 'lib', 'page.html'), 'utf8');
+    const src = page.slice(page.indexOf('function frame('), page.indexOf('\n', page.indexOf('function frame(')));
+    const frame = new Function(src + '; return frame;')();
+    for (const W of [700, 900]) eq(frame(W, 320).mR, 104, 'right label gutter reserved at width ' + W);
+    eq(frame(400, 260).mR, 8, 'narrow charts put labels inside instead');
+    eq(frame(734, 320), { narrow: false, mL: 48, mR: 104, mT: 20, mB: 24, PW: 582, PH: 276 }, 'plot box: the numbers the screenshots measured');
+    eq(/function frame\(W, H\)/.test(src) && !/plan|ref/.test(src), true, 'the frame does not depend on the plan or the reference line');
+    eq((page.match(/frame\(W, H\)/g) || []).length, 3, 'both the running total and the bar charts use the frame');
+    eq(/mR = opt\.ref|mR = narrow \? 8 : 96/.test(page), false, 'no chart picks its own right margin any more');
+    eq((page.match(/plotRect\(F\)/g) || []).length, 2, 'both chart kinds mark their plot area');
+    eq(page.includes('<span class="slot" aria-hidden="true">'), true, 'legend keeps a hidden plan slot when no plan is drawn');
+    eq(/#mainS\{min-height:3em\}/.test(page) && /\.legend\{[^}]*min-height:18px/.test(page), true, 'subtitle and legend keep fixed heights');
+    eq(/\.vrow\{display:grid;grid-template-columns:7\.5em minmax\(0,1fr\) 5\.2em/.test(page), true, 'verdict value column has a fixed width, so the tracks line up');
+    eq(/'<p class="mult">' \+ mult \+ '<\/p><p class="vs">' \+ sentence/.test(page), true, 'verdict always has the same lines');
+    eq(page.includes("row('Your use', A.cost, 'var(--acc)', true)"), true, '"Your use" has one colour in every plan state');
+    eq(page.includes('.notice[hidden]{display:none}'), true, 'the retention notice can be hidden');
+    eq(page.includes('cleanupPeriodDays": 365') && page.includes('%USERPROFILE%'), true, 'retention notice gives the setting and both paths');
+    // One money format per group.
+    const usdG = new Function(page.slice(page.indexOf('const usdG'), page.indexOf('\n', page.indexOf('const usdG'))) + '; return usdG;')();
+    eq([1963, 19.71, 98.56].map(usdG([1963, 19.71, 98.56])), ['$1,963', '$20', '$99'], 'group with $1,000+: whole dollars');
+    eq([482.85, 19.71, 0.004].map(usdG([482.85, 19.71, 0.004])), ['$482.85', '$19.71', '<$0.01'], 'smaller group: cents for all');
+  }
+
   console.log(`all checks passed (${passed} assertions)`);
 })().catch(e => { console.error('CHECK FAILED:', e.message); process.exit(1); });
