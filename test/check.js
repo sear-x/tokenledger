@@ -1,0 +1,185 @@
+// Checks for tokenledger. Run: node test/check.js (or npm test)
+process.env.TZ = 'UTC'; // fixture day/hour buckets are hand-computed in UTC
+const path = require('path'), assert = require('assert'), fs = require('fs');
+const { execFileSync } = require('child_process');
+const agg = require('../lib/aggregate');
+const build = require('../lib/build');
+
+let passed = 0;
+const near = (a, b, msg) => { assert.ok(Math.abs(a - b) < 1e-9, `${msg}: got ${a}, want ${b}`); passed++; };
+const eq = (a, b, msg) => { assert.deepStrictEqual(a, b, msg); passed++; };
+
+(async () => {
+  execFileSync(process.execPath, [path.join(__dirname, 'make_fixtures.js')]);
+
+  // 1. Cost math, one hand-computed case per token kind (USD per million tokens).
+  const t = (input, output, w5m, w1h, read) => ({ input, output, w5m, w1h, read });
+  near(agg.costOf('claude-opus-5-5', t(1e6, 0, 0, 0, 0)).total, 4, 'opus input $4/M');
+  near(agg.costOf('claude-opus-5-5', t(0, 1e6, 0, 0, 0)).total, 20, 'opus output $20/M');
+  near(agg.costOf('claude-opus-5-5', t(0, 0, 1e6, 0, 0)).total, 5, 'opus 5-min cache write 1.25x');
+  near(agg.costOf('claude-opus-5-5', t(0, 0, 0, 1e6, 0)).total, 8, 'opus 1-hour cache write 2x');
+  near(agg.costOf('claude-opus-5-5', t(0, 0, 0, 0, 1e6)).total, 0.2, 'opus cache read $0.20/M');
+  near(agg.costOf('claude-fable-5-2', t(1e6, 1e6, 1e6, 1e6, 1e6)).total, 8 + 40 + 10 + 16 + 0.2, 'fable all kinds');
+  near(agg.costOf('claude-sonnet-5-5', t(1e6, 1e6, 1e6, 1e6, 1e6)).total, 2 + 10 + 2.5 + 4 + 0.1, 'sonnet all kinds');
+  near(agg.costOf('claude-haiku-5-5', t(50000, 1e6, 0, 0, 0)).total, 0.005 + 0.5, 'haiku short prompt');
+  near(agg.costOf('claude-haiku-5-5', t(1e6, 1e6, 0, 0, 0)).total, 0.5 + 2.5, 'haiku long prompt tier (>100K)');
+  near(agg.costOf('claude-opus-5-5', t(1, 1, 1, 1, 1e6)).noCache, (1 + 1 + 1 + 1e6) * 4 / 1e6 + 20 / 1e6, 'no-cache counterfactual');
+  eq(agg.costOf('claude-future-9', t(5, 5, 0, 0, 0)).priced, false, 'unknown model is flagged, not guessed');
+  eq(agg.tokensOf({ cache_creation_input_tokens: 100 }), { input: 0, output: 0, w5m: 100, w1h: 0, read: 0 }, 'missing 5m/1h split counts as 5-minute');
+
+  // 2. Fixture run: de-dup, skips, totals.
+  const data = await build.collect(path.join(__dirname, 'fixtures', 'projects'));
+  const s = data.stats;
+  eq(s.files, 3, 'files'); eq(s.subagentFiles, 1, 'subagent files');
+  eq(s.badLines, 1, 'malformed line counted and skipped');
+  eq(s.assistantLines, 12, 'assistant lines');
+  eq(s.skippedSynthetic, 1, '<synthetic> skipped');
+  eq(s.duplicateLines, 4, 'duplicates dropped: 2 extra block lines + 2 copies in the forked session');
+  eq(s.replies, 7, 'unique replies');
+  eq(s.unpricedReplies, 1, 'unknown model counted once');
+  eq(s.prompts, 3, 'typed prompts (tool results, meta, local echoes, subagent prompts excluded)');
+
+  const sum = agg.summarize(data);
+  const T = sum.totals;
+  eq([T.input, T.output, T.write, T.read], [2128, 4810, 3400, 211000], 'exact token totals by kind');
+  const want = 0.04004 + 0.01202 + 0.0062 + 0.0006 + 0.013 + 0.008824;
+  near(T.cost, want, 'total cost (hand-computed)');
+  near(T.costInput + T.costOutput + T.costWrite + T.costRead, T.cost, 'cost kinds add up to total');
+  eq(sum.sessions, 2, 'sessions'); eq(sum.activeDays, 3, 'active days');
+
+  // The copied reply is credited to its original (earliest) session.
+  const r1 = data.replies.find(r => r.key === 'msg_r1|req_r1');
+  eq(r1.sid.startsWith('aaaaaaaa'), true, 'copied reply credited to original session');
+  eq(r1.t.output, 1000, 'copied reply keeps the full usage, not the zeroed copy');
+
+  // Per-day, per-month, per-project, per-model sums.
+  const day = Object.fromEntries(sum.byDay.map(d => [d.day, d.cost]));
+  near(day['2026-11-10'], 0.04004 + 0.01202 + 0.0062, 'day 2026-11-10');
+  near(day['2026-11-12'], 0.0006 + 0.013, 'day 2026-11-12');
+  near(day['2026-12-01'], 0.008824, 'day 2026-12-01');
+  const month = Object.fromEntries(sum.byMonth.map(m => [m.month, m.cost]));
+  near(month['2026-11'], 0.04004 + 0.01202 + 0.0062 + 0.0006 + 0.013, 'month 2026-11');
+  const proj = Object.fromEntries(sum.byProject.map(p => [p.project, p]));
+  near(proj['C:\\work\\alpha'].cost, 0.04004 + 0.01202 + 0.0062, 'project alpha');
+  near(proj['C:\\work\\beta'].cost, 0.0006 + 0.013 + 0.008824, 'project beta');
+  eq(proj['C:\\work\\alpha'].sessions, 1, 'alpha sessions');
+  near(sum.sub.cost, 0.0062, 'subagent cost'); near(sum.main.cost + sum.sub.cost, T.cost, 'main + subagents = total');
+  const model = Object.fromEntries(sum.byModel.map(m => [m.model, m]));
+  eq(model['claude-opus-5-5'].replies, 2, 'opus replies'); near(model['claude-haiku-5-5'].cost, 0.0136, 'haiku cost');
+
+  // Parts equal the whole, for every breakdown.
+  const tot = arr => arr.reduce((a, x) => a + x.cost, 0);
+  for (const [name, arr] of [['days', sum.byDay], ['months', sum.byMonth], ['projects', sum.byProject], ['models', sum.byModel], ['sessions', sum.bySession]]) near(tot(arr), T.cost, name + ' add up to total');
+  near(sum.heat.flat().reduce((a, b) => a + b, 0), T.cost, 'heatmap adds up to total');
+  eq(sum.heat[2][9] > 0, true, 'Tuesday 09:00 UTC cell has the alpha replies');
+  eq(sum.bySession.map(x => x.title).sort(), ['Alpha work', 'Beta tidy'], 'session titles (last custom title wins)');
+  near(sum.bySession.find(x => x.title === 'Alpha work').sub, 0.0062, 'session subagent share');
+
+  // 3. Payload and HTML: aggregates only, no message text, no network.
+  const payload = build.buildPayload(data, sum, { asOf: 0 });
+  near(payload.cols.c.reduce((a, b) => a + b, 0) / 1e6, T.cost, 'embedded rows add up to total (microdollar rounding)');
+  eq(payload.cols.t.length, 7, 'one row per unique reply');
+  const html = build.renderHtml(payload);
+  for (const w of ['FAKE PROMPT', 'FAKE REPLY', 'FAKE TOOL', 'FAKE META', 'FAKE SUBAGENT']) eq(html.includes(w), false, 'no message text: ' + w);
+  eq(/https?:\/\/|<link|<script src/i.test(html), false, 'no external URLs');
+  eq(html.includes('"Alpha work"'), true, 'titles are embedded');
+  const evil = build.renderHtml({ x: '</script><b>' });
+  eq(evil.includes('</script><b>'), false, 'a title cannot close the data script');
+  eq(JSON.parse(evil.match(/const DATA=(.*);<\/script>/)[1]).x, '</script><b>', 'escaped title survives intact');
+  near(payload.costState.theirs, 0.058, 'cost-state: last (largest) value per session');
+
+  // 4. date ranges, previous-period deltas, month-end projection (lib/periods.js, also inlined into the page).
+  const P = require('../lib/periods');
+  const U = s => Date.parse(s);
+  const first = data.replies[0].ts; // 2026-11-10T09:00Z
+  const asOf = U('2026-12-01T20:10:00Z');
+  let r = P.rangeFor('7d', asOf, first);
+  eq([r.start, r.prevStart, r.prevEnd, r.prevOk], [U('2026-11-25T00:00:00Z'), U('2026-11-18T00:00:00Z'), U('2026-11-25T00:00:00Z'), true], '7d range and its previous week');
+  r = P.rangeFor('30d', asOf, first);
+  eq([r.start, r.prevStart, r.prevOk], [U('2026-11-02T00:00:00Z'), U('2026-10-03T00:00:00Z'), false], '30d range; previous 30 days not covered by logs');
+  r = P.rangeFor('month', asOf, first);
+  eq([r.start, r.prevStart, r.prevEnd, r.prevOk], [U('2026-12-01T00:00:00Z'), U('2026-11-01T00:00:00Z'), U('2026-11-01T20:10:00Z'), false], 'this month vs the same span of last month (logs start 10 Nov, so no delta)');
+  r = P.rangeFor('all', asOf, first);
+  eq([r.start, r.prevStart, r.prevOk], [U('2026-11-10T00:00:00Z'), null, false], 'all: from the first log day, no previous period');
+  const TSs = data.replies.map(x => x.ts), COST = data.replies.map(x => x.cost.total);
+  const sumIn = (a, b) => data.replies.reduce((s, x) => s + (x.ts >= a && x.ts <= b ? x.cost.total : 0), 0);
+  r = P.rangeFor('7d', asOf, first);
+  near(sumIn(r.start, r.end), 0.008824, 'cost inside the 7d range (r6 + unpriced r7)');
+  near(sumIn(P.rangeFor('30d', asOf, first).start, asOf), T.cost, '30d range holds every fixture reply');
+  // Deltas
+  eq(P.delta(2, 1), 1, 'delta +100%'); eq(P.delta(1, 0), null, 'no delta against zero'); eq(P.delta(1, null), null, 'no delta without a previous period');
+  // Projection, case 1: early December, window inside the logs.
+  let pr = P.project(TSs, COST, () => true, asOf, first);
+  near(pr.mtd, 0.008824, 'month-to-date cost');
+  near(pr.span, 14, '14-day window'); near(pr.rate, 0.008824 / 14, 'rate = cost in last 14 days / 14');
+  near(pr.remaining, 30 + (3 * 60 + 50) / 1440, 'days left = next month start - as-of');
+  near(pr.projected, 0.008824 + 0.008824 / 14 * pr.remaining, 'projected = MTD + rate x days left');
+  eq(pr.daysInMonth, 31, 'December has 31 days');
+  // Projection, case 2: logs younger than 14 days, so the window shrinks to what exists.
+  pr = P.project(TSs, COST, () => true, U('2026-11-12T15:00:00Z'), first);
+  near(pr.span, 2.625, 'window starts at the first log day');
+  near(pr.projected, 0.07186 * 8, 'projected with a short window (hand-computed: MTD x (1 + 18.375 / 2.625))');
+  // Projection respects filters (project alpha only: no December cost, no cost in window after 11-17).
+  pr = P.project(TSs, COST, k => data.replies[k].sid.startsWith('aaaaaaaa'), asOf, first);
+  near(pr.projected, 0, 'projection follows the project filter');
+  // The page carries the same periods code.
+  eq(html.includes('function rangeFor(preset, asOf, firstTs)'), true, 'periods.js is inlined into the page');
+
+
+  // 5. The tool (cli.js, log discovery, options, demo, unknown models).
+  const os = require('os');
+  const cli = require('../cli');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tl-test-'));
+  try {
+    // Discovery order, comma-separated CLAUDE_CONFIG_DIR, missing folders skipped, duplicates once.
+    const home = path.join(tmp, 'home'), cfg1 = path.join(tmp, 'cfg1'), cfg2 = path.join(tmp, 'cfg2');
+    for (const d of [path.join(home, '.claude', 'projects'), path.join(cfg1, 'projects')]) fs.mkdirSync(d, { recursive: true });
+    let dr = build.discoverRoots({ CLAUDE_CONFIG_DIR: cfg1 + ',' + cfg2 + ',' + cfg1 }, home);
+    eq(dr.tried.map(p => path.relative(tmp, p)), [path.join('cfg1', 'projects'), path.join('cfg2', 'projects'), path.join('home', '.claude', 'projects'), path.join('home', '.config', 'claude', 'projects')], 'discovery order, duplicate config dir tried once');
+    eq(dr.found.map(p => path.relative(tmp, p)), [path.join('cfg1', 'projects'), path.join('home', '.claude', 'projects')], 'only existing folders are used');
+    dr = build.discoverRoots({ CLAUDE_CONFIG_DIR: path.join(home, '.claude') }, home);
+    eq(dr.found.length, 1, 'the same folder reached twice counts once');
+    eq(build.discoverRoots({}, path.join(tmp, 'nobody')).found, [], 'no logs anywhere: nothing found');
+
+    // Options.
+    const po = cli.parseArgs([]);
+    eq([po.open, po.plan, po.demo, po.out, po.since], [true, 100, false, null, null], 'defaults');
+    eq(cli.parseArgs(['--plan', 'none']).plan, 0, '--plan none'); eq(cli.parseArgs(['--plan=200']).plan, 200, '--plan=200');
+    eq(cli.parseArgs(['--no-open', '--out', 'x.html']).open, false, '--no-open');
+    eq(cli.parseArgs(['--since', '2026-11-12']).since, new Date(2026, 10, 12).getTime(), '--since is local midnight');
+    for (const bad of [['--plan', '50'], ['--since', '2026-13-01'], ['--since'], ['--frobnicate']]) {
+      let threw = false; try { cli.parseArgs(bad); } catch { threw = true; } eq(threw, true, 'rejects ' + bad.join(' '));
+    }
+
+    // --since filters replies; unknown models are reported, not hidden.
+    const since = await build.collect(path.join(__dirname, 'fixtures', 'projects'), { since: Date.parse('2026-11-12T00:00:00Z') });
+    eq(since.replies.length, 4, '--since keeps replies from that day on');
+    const pay2 = build.buildPayload(since, agg.summarize(since), { plan: 20 });
+    eq(pay2.unpriced, { 'claude-future-9': 1 }, 'unknown model listed in the payload');
+    eq(pay2.plan, 20, 'plan choice reaches the page'); eq(typeof pay2.pricesAsOf, 'string', 'prices date in the payload');
+    eq('tz' in pay2, false, 'no time zone baked in: the page uses the viewer\'s');
+    eq(build.niceProject('/home/someone/code/x', '/home/someone'), '~/code/x', 'home folder shortened to ~');
+
+    // CLI runs: demo, no logs, empty folder, a real folder.
+    const io = () => { const o = { out: [], err: [] }; o.log = s => o.out.push(s); o.error = s => o.err.push(s); return o; };
+    let o = io(), out = path.join(tmp, 'demo.html');
+    eq(await cli.main(['--demo', '--no-open', '--out', out], o), 0, 'demo build exits 0');
+    const dh = fs.readFileSync(out, 'utf8');
+    eq(o.out.some(l => l.includes(out)), true, 'prints the path');
+    eq(/https?:\/\/|<link|<script src/i.test(dh), false, 'demo page: no external URLs');
+    const dp = JSON.parse(dh.match(/const DATA=(.*);<\/script>/)[1].split(String.fromCharCode(92) + 'u003c').join('<'));
+    eq(dp.demo && dp.cols.t.length > 1000 && dp.projects.every(p => p.startsWith('~/code/')), true, 'demo has plenty of made-up rows and made-up projects');
+    o = io(); const empty = path.join(tmp, 'empty'); fs.mkdirSync(empty);
+    eq(await cli.main(['--dir', empty, '--no-open', '--out', path.join(tmp, 'e.html')], o), 1, 'empty folder: exit 1, no crash');
+    eq(/No Claude Code logs found/.test(o.err.join('\n')), true, 'empty folder: friendly message');
+    o = io(); eq(await cli.main(['--dir', path.join(tmp, 'missing'), '--no-open'], o), 1, 'missing folder: exit 1');
+    o = io(); const fx = path.join(tmp, 'fx.html');
+    eq(await cli.main(['--dir', path.join(__dirname, 'fixtures', 'projects'), '--no-open', '--out', fx, '--plan', '200'], o), 0, 'fixture logs via --dir');
+    eq(o.out.some(l => /Warning: 1 replies from models without a known price/.test(l)), true, 'CLI warns about the unknown model');
+    eq(fs.readFileSync(fx, 'utf8').includes('"plan":200'), true, '--plan reaches the page');
+    o = io(); eq(await cli.main(['--bogus'], o), 2, 'bad option: exit 2'); eq(/Unknown option/.test(o.err[0]), true, 'bad option: message');
+    o = io(); eq(await cli.main(['--help'], o), 0, '--help'); eq(o.out[0].includes('--demo'), true, 'help lists options');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+
+  console.log(`all checks passed (${passed} assertions)`);
+})().catch(e => { console.error('CHECK FAILED:', e.message); process.exit(1); });

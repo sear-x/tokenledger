@@ -1,0 +1,17 @@
+{
+  "name": "tokenledger",
+  "version": "0.1.0",
+  "description": "One local HTML page from your Claude Code logs: what your use would cost at API list prices, and whether a plan is worth it. Local only, no network.",
+  "license": "MIT",
+  "type": "commonjs",
+  "bin": { "tokenledger": "cli.js" },
+  "main": "lib/build.js",
+  "files": ["cli.js", "lib/"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node test/check.js",
+    "demo": "node cli.js --demo"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/sear-x/tokenledger.git" },
+  "keywords": ["claude-code", "usage", "dashboard", "tokens", "cost"]
+}
