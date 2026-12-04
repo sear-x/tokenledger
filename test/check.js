@@ -200,6 +200,14 @@ const eq = (a, b, msg) => { assert.deepStrictEqual(a, b, msg); passed++; };
     eq(/id="verdict"|function verdict\(/.test(page), false, 'the plan panel is gone');
     eq(/<p class="value" id="value"><\/p>/.test(page) && /\.value\{[^}]*white-space:nowrap[^}]*min-height:1\.5em/.test(page), true, 'the value line is one fixed-height line');
     eq(/plan\s*\? '<b>Your \$' \+ plan \+ ' plan gave you ' \+ fm\(A\.cost\) \+ ' of use at API prices<\/b>/.test(page) && page.includes(": '<b>' + fm(A.cost) + ' of use at API prices</b>"), true, 'value line: with a plan and with None');
+    // The value line shows the same number, in the same format, as the API-equivalent cost tile.
+    const fnBody = name => { const i = page.indexOf('function ' + name + '('); return page.slice(i, page.indexOf('\n}', i)); };
+    eq(/fm = usd;/.test(fnBody('valueLine')) && (fnBody('valueLine').match(/fm\(A\.cost\)/g) || []).length === 2, true, 'value line formats A.cost with usd, with a plan and with None');
+    eq(fnBody('tiles').includes("['API-equivalent cost', usd(A.cost)"), true, 'the cost tile formats A.cost with usd too');
+    const usd = new Function(page.slice(page.indexOf('const usd ='), page.indexOf('\n', page.indexOf('const usd ='))) + '; return usd;')();
+    eq([382.51, 1982.14, 19.71].map(usd), ['$383', '$1,982', '$19.71'], 'so the value line and the tile both read $383 for the demo, $1,982 for 1982.14');
+    // Tooltips use their group's format, so a hover never disagrees with the row or note beside it.
+    eq(['usageWindows', 'models', 'projects'].filter(f => /'<b>' \+ usd\(/.test(fnBody(f))), [], 'window, week, model and project tooltips use their group format');
     eq(page.includes('<section class="c12" id="winSec">') && page.includes('<section class="c12 top">'), true, 'usage windows under the tiles; the cost chart takes the full width');
     eq(page.includes("while (rows.length < 5) rows.push("), true, 'the busiest-windows table always has five rows');
     eq(/\.wnote\{[^}]*min-height:3em/.test(page) && /\.slg\{[^}]*min-height:1\.5em/.test(page), true, 'window notes and share legends keep fixed heights');

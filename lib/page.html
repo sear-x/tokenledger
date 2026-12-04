@@ -415,7 +415,7 @@ function deltaHtml(d, tail) { return d === null ? tail : '<b>' + (d >= 0 ? '▲ 
 function fmtX(x) { return x >= 1.95 ? Math.round(x) + '×' : x >= 0.1 ? x.toFixed(1) + '×' : 'under 0.1×'; }
 // One line, near the top: what the selected plan gave you at API prices.
 function valueLine() {
-  const A = CUR, n = DAYS.length, plan = S.plan, fm = usdG([A.cost]);
+  const A = CUR, n = DAYS.length, plan = S.plan, fm = usd; // same number and format as the cost tile
   const span = LABEL[S.preset].toLowerCase(), filt = S.project !== null || S.model !== null ? ' <small>(filtered)</small>' : '';
   $('value').innerHTML = plan
     ? '<b>Your $' + plan + ' plan gave you ' + fm(A.cost) + ' of use at API prices</b> <small>(' + fmtX(A.cost / planCost(plan, n)) + ' its price for the ' + span + ')</small>' + filt
@@ -567,7 +567,7 @@ function usageWindows() {
     o += inR.map((w, i) => '<rect class="hit" tabindex="0" data-i="' + i + '" x="' + Math.max(mL, x(w.start) - 2) + '" y="' + mT + '" width="' + Math.max(5, x(w.end) - x(w.start) + 4) + '" height="' + PH + '" fill="transparent"/>').join('');
     svg.innerHTML = o;
     svg.querySelectorAll('.hit').forEach(h => { const w = inR[+h.dataset.i], tp = topOf(w.p), tm = topOf(w.m);
-      hover(h, () => '<b>' + usd(w.c) + '</b> ' + fWin(w.start, w.end) + '<br>' + tok(w.t) + ' tokens, ' + exact(w.n) + ' replies<br>Top project: ' + esc(pName(tp[0])) + '<br>Top model: ' + esc(mName(tm[0]))); });
+      hover(h, () => '<b>' + fm(w.c) + '</b> ' + fWin(w.start, w.end) + '<br>' + tok(w.t) + ' tokens, ' + exact(w.n) + ' replies<br>Top project: ' + esc(pName(tp[0])) + '<br>Top model: ' + esc(mName(tm[0]))); });
   });
   // Busiest windows: always five rows, so the section keeps its height.
   const rows = busiest.map(w => { const tp = topOf(w.p), tm = topOf(w.m), isLast = last && w.start === last.start;
@@ -592,7 +592,7 @@ function usageWindows() {
     const every = Math.ceil(n / (narrow ? 3 : 5)); for (let i = 0; i < n; i += every) o += '<text x="' + (mL + i * slot + slot / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + fDay(weeks[i].start) + '</text>';
     o += weeks.map((w, i) => '<rect class="hit" tabindex="0" data-i="' + i + '" x="' + (mL + i * slot) + '" y="' + mT + '" width="' + slot + '" height="' + PH + '" fill="transparent"/>').join('');
     svg.innerHTML = o;
-    svg.querySelectorAll('.hit').forEach(h => { const i = +h.dataset.i; hover(h, () => '<b>' + usd(weeks[i].total) + '</b> week of ' + fDay(weeks[i].start) + (i === weeks.length - 1 ? ' (so far)' : '') + '<br>' + tok(wTok[i].total) + ' tokens, ' + exact(weeks[i].n) + ' replies'); });
+    svg.querySelectorAll('.hit').forEach(h => { const i = +h.dataset.i; hover(h, () => '<b>' + fw(weeks[i].total) + '</b> week of ' + fDay(weeks[i].start) + (i === weeks.length - 1 ? ' (so far)' : '') + '<br>' + tok(wTok[i].total) + ' tokens, ' + exact(weeks[i].n) + ' replies'); });
   });
 
   // What burned the most: in the busiest windows, and in the busiest week of the range.
@@ -613,9 +613,10 @@ function models() {
   $('modT').textContent = list.length ? list[0].name + ' is ' + pct(list[0].c / (A.cost || 1)) + ' of the cost' : 'Model mix';
   $('models').classList.toggle('filtered', S.model !== null);
   $('models').innerHTML = list.length ? rowsHtml(list, A.cost, 'm') : '<p class="empty">No use in this range.</p>';
+  const fmM = usdG(list.map(x => x.c)); // the list's own format, so the tooltip matches the row
   $('models').querySelectorAll('button').forEach(b => { const m = +b.dataset.m, x = A.models[m];
     b.onclick = () => { S.model = S.model === m ? null : m; render(); };
-    hover(b, () => '<b>' + usd(x.c) + '</b> ' + esc(mName(m)) + '<br>' + exact(x.t) + ' tokens (' + pct(x.t / ((A.i + A.o + A.w + A.r) || 1)) + ')<br>' + exact(x.n) + ' replies'); });
+    hover(b, () => '<b>' + fmM(x.c) + '</b> ' + esc(mName(m)) + '<br>' + exact(x.t) + ' tokens (' + pct(x.t / ((A.i + A.o + A.w + A.r) || 1)) + ')<br>' + exact(x.n) + ' replies'); });
   $('modN').textContent = A.n ? exact(A.n) + ' replies, ' + tok(A.i + A.o + A.w + A.r) + ' tokens in this range. Hover a model for its tokens.' : '';
 }
 
@@ -643,13 +644,14 @@ function projects() {
   let top = all.slice(0, 8); const selI = all.findIndex(x => x.on); if (selI >= 8) top = all.slice(0, 7).concat(all[selI]);
   const rest = all.filter(x => !top.includes(x));
   if (rest.length) top.push({ name: rest.length + ' other projects', c: sum(rest.map(x => x.c)), static: true, col: 'var(--faint)' });
+  const fmP = usdG(top.map(x => x.c)); // the list's own format, so tooltips match the rows
   $('projT').textContent = all.length > 3 ? 'Top 3 projects: ' + pct(sum(all.slice(0, 3).map(x => x.c)) / (A.cost || 1)) + ' of the cost' : 'Projects';
   $('projects').classList.toggle('filtered', S.project !== null);
   $('projects').innerHTML = top.length ? rowsHtml(top, A.cost, 'p') : '<p class="empty">No use in this range.</p>';
-  $('projects').querySelectorAll('button').forEach(b => { if (b.classList.contains('static')) { hover(b, () => rest.slice(0, 12).map(x => esc(x.name) + ' ' + usd(x.c)).join('<br>') + (rest.length > 12 ? '<br>and ' + (rest.length - 12) + ' more' : '')); return; }
+  $('projects').querySelectorAll('button').forEach(b => { if (b.classList.contains('static')) { hover(b, () => rest.slice(0, 12).map(x => esc(x.name) + ' ' + fmP(x.c)).join('<br>') + (rest.length > 12 ? '<br>and ' + (rest.length - 12) + ' more' : '')); return; }
     const p = +b.dataset.p, v = A.proj.get(p);
     b.onclick = () => { S.project = S.project === p ? null : p; render(); };
-    hover(b, () => '<b>' + usd(v.c) + '</b> ' + pct(v.c / (A.cost || 1)) + '<br>' + esc(pPath(p)) + '<br>' + exact(v.t) + ' tokens, ' + exact(v.n) + ' replies'); });
+    hover(b, () => '<b>' + fmP(v.c) + '</b> ' + pct(v.c / (A.cost || 1)) + '<br>' + esc(pPath(p)) + '<br>' + exact(v.t) + ' tokens, ' + exact(v.n) + ' replies'); });
 }
 
 const COLS = [['start', 'Started', 0], ['proj', 'Project', 0], ['title', 'Session', 0], ['dur', 'Duration', 1], ['c', 'Cost', 1], ['t', 'Tokens', 1], ['mix', 'Models', 0]];
