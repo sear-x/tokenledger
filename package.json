@@ -1,7 +1,7 @@
 {
   "name": "tokenledger",
   "version": "0.1.0",
-  "description": "One local HTML page from your Claude Code logs: what your use would cost at API list prices, and whether a plan is worth it. Local only, no network.",
+  "description": "One local HTML page from your Claude Code logs: usage by 5-hour window and week, where it goes, and what it would cost at API list prices. Local only, no network.",
   "license": "MIT",
   "type": "commonjs",
   "bin": { "tokenledger": "cli.js" },

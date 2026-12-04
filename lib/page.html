@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tokenledger: Claude Code usage</title>
 <style>
-/* VOICE work: a calm personal analytics page, the verdict first (DESIGN.md is the brief)
-   IDEA a one-page usage statement: what it cost at API prices, where it is heading, and whether a plan is worth it
-   PICTURE the daily cost bars by model with the plans' daily price drawn across them; the verdict bars beside the tiles
+/* VOICE work: a calm personal analytics page, where the usage goes first (DESIGN.md is the brief)
+   IDEA a one-page usage statement: what it cost at API prices, how it falls into 5-hour windows and weeks, and where it goes
+   PICTURE the daily cost bars by model with the plans' daily price drawn across them; 5-hour windows and weekly totals under the tiles
    COLOUR neutral white / near-black, one violet accent for UI, sparklines and the heatmap; models in the validated palette; red only for over plan
    TYPE system sans, tabular figures; 12 labels, 14 body, 20 section titles, 34 hero numbers
-   LAYOUT 12-col grid at 1200px: tiles 8 + verdict 4, chart 8 + models 4, heatmap 7 + projects 5, sessions 12; phone: one column, tiles 2-up */
+   LAYOUT 12-col grid at 1200px: value line, tiles, usage windows 12 (8 + 4), chart 12, models 4 + heatmap 8, projects 12, sessions 12; phone: one column, tiles 2-up */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f1216);--surf:light-dark(#f6f7f9,#161a20);--ink:light-dark(#111418,#e9edf1);--mut:light-dark(#5b6470,#9ba5b0);--faint:light-dark(#8a939e,#6f7984);
 --rule:light-dark(#e3e6ea,#262c34);--grid:light-dark(#eef0f3,#1c2128);--hov:light-dark(#f0f2f5,#1b2027);
@@ -52,18 +52,11 @@ button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,input:focus-
 .panel{border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
 h2{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:0 0 4px;text-wrap:balance}
 .sub{color:var(--mut);margin:0 0 14px;font-size:13px}
-.verdict .big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:10px 0 2px;white-space:nowrap}
-.verdict .mult{font-size:15px;font-weight:600;margin:4px 0 8px;line-height:1.5;min-height:1.5em}
-.verdict .vs{margin:0 0 8px;min-height:4.5em}
-.verdict .note{min-height:4.5em}
 .vrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;margin:8px 0;font-size:13px}
 .vrow.wide{grid-template-columns:9em minmax(0,1fr) 5.2em}
 .vrow .tr{height:12px;background:var(--grid);border-radius:0 4px 4px 0;position:relative}
 .vrow .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;min-width:2px}
 .num{text-align:right;white-space:nowrap;font-weight:600}
-.pace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--rule);margin-top:14px;padding-top:12px}
-.pace b{display:block;font-size:18px;font-weight:700;white-space:nowrap}
-.pace small{color:var(--mut);font-size:12px}
 .note{color:var(--mut);font-size:12px;margin:10px 0 0}
 section{margin-top:32px}
 .hd{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
@@ -89,11 +82,27 @@ svg text.k{fill:var(--ink);font-weight:600}
 .warn{border:1px solid color-mix(in oklab,var(--over) 45%,transparent);background:color-mix(in oklab,var(--over) 8%,var(--bg));border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px}
 .notice{display:flex;gap:12px;align-items:flex-start;border:1px solid color-mix(in oklab,var(--acc) 45%,transparent);border-left:4px solid var(--acc);background:var(--accw);border-radius:8px;padding:12px 14px;margin:0 0 16px;font-size:14px}
 .notice[hidden]{display:none}
+.value{grid-column:1/-1;margin:0;font-size:18px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.5em}
+.value b{font-weight:700}
+.value small{color:var(--mut);font-size:14px}
+.wgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px 32px}
+h3{font-size:15px;font-weight:700;margin:0 0 2px}
+.wnote{color:var(--mut);font-size:12px;margin:0 0 8px;min-height:3em}
+.wtab td,.wtab th{padding:6px 8px}
+.wtab td.t{max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+.wtab tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.wtab tbody tr{cursor:default}
+.burn{display:grid;gap:10px;margin-top:6px}
+.burn h4{font-size:12px;font-weight:600;color:var(--mut);margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar{display:flex;height:10px;border-radius:3px;overflow:hidden;gap:1px;background:var(--grid)}
+.sbar i{display:block;height:100%}
+.slg{font-size:12px;color:var(--mut);margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.5em}
+.slg b{color:var(--ink);font-weight:600}
+.limits{color:var(--mut);font-size:12px;margin:12px 0 0}
 .notice p{margin:0;flex:1}
 .notice code{font-size:13px;background:var(--bg);border-radius:4px;padding:1px 5px;white-space:nowrap}
 .notice button{flex:none;width:32px;height:32px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:16px;cursor:pointer}
 .tbtn[aria-pressed=true]{color:var(--ink);background:var(--accw);border-color:color-mix(in oklab,var(--acc) 40%,transparent)}
-.verdict{align-self:start}
 .bs{font-size:14px;font-weight:600;color:var(--mut);letter-spacing:0}
 .r{display:grid;grid-template-columns:minmax(6em,9em) minmax(0,1fr) 4.5em 3em;gap:10px;align-items:center;padding:5px 6px;margin:0 -6px;border-radius:6px;font-size:13px;cursor:pointer;border:0;background:none;color:inherit;font-family:inherit;text-align:left;width:calc(100% + 12px)}
 .r:hover{background:var(--hov)}
@@ -156,8 +165,8 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 .dfig small{color:var(--mut);font-size:12px}
 .empty{color:var(--mut);padding:18px 0}
 @media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.rows.two{grid-template-columns:1fr}}
-@media(max-width:960px){.c8,.c4,.c7,.c5{grid-column:1/-1}.as{grid-template-columns:1fr 1fr}.sm{grid-template-columns:1fr 1fr}}
-@media(max-width:700px){#mainS{min-height:6em}#mainL{min-height:40px}.g{gap:20px}.meta{margin-left:0}.as{grid-template-columns:1fr}.save{grid-template-columns:1fr}.dfig{grid-template-columns:1fr 1fr}.fig{height:260px}.heat{grid-template-columns:2.2em repeat(24,minmax(0,1fr));gap:1px}.heat .hh{font-size:10px}}
+@media(max-width:960px){.wgrid{grid-template-columns:1fr}.c8,.c4,.c7,.c5{grid-column:1/-1}.as{grid-template-columns:1fr 1fr}.sm{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.value{white-space:normal;min-height:3em;font-size:16px}.wtab .hm{display:none}.wtab td.t{max-width:7em}.wtab td,.wtab th{padding:6px 5px}#mainS{min-height:6em}#mainL{min-height:40px}.g{gap:20px}.meta{margin-left:0}.as{grid-template-columns:1fr}.save{grid-template-columns:1fr}.dfig{grid-template-columns:1fr 1fr}.fig{height:260px}.heat{grid-template-columns:2.2em repeat(24,minmax(0,1fr));gap:1px}.heat .hh{font-size:10px}}
 @media(max-width:600px){.val{font-size:28px}.tile{padding:12px}.sm{grid-template-columns:1fr}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start;max-width:none}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-weight:400}.stack .cb{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){#tip{transition:none}}
 </style>
@@ -179,16 +188,35 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
   <p class="warn" id="warn" hidden></p>
   <div class="notice" id="hist" role="note" hidden><p id="histT"></p><button id="histX" aria-label="Dismiss this notice">×</button></div>
   <div class="g">
+    <p class="value" id="value"></p>
     <div class="c12 tiles" id="tiles"></div>
 
-    <section class="c8 top">
+    <section class="c12" id="winSec">
+      <h2 id="winT">Usage windows</h2>
+      <p class="sub">Claude plans limit use per 5-hour window and per week. These are your own patterns, from your logs.</p>
+      <div class="wgrid">
+        <div>
+          <h3>5-hour windows</h3><p class="wnote" id="w5S"></p>
+          <div class="fig" id="w5" style="height:170px"><svg role="img" aria-label="Cost of every 5-hour window"></svg></div>
+          <div class="scroll" style="margin-top:10px"><table class="wtab" id="wtop"></table></div>
+        </div>
+        <div>
+          <h3>Weeks</h3><p class="wnote" id="wkS"></p>
+          <div class="fig" id="wk" style="height:170px"><svg role="img" aria-label="Cost per week"></svg></div>
+          <h3 style="margin-top:14px">What burned the most</h3>
+          <div class="burn" id="burn"></div>
+        </div>
+      </div>
+      <p class="limits">Anthropic doesn't publish exact plan limits, so these are your own peaks, not a share of your limit.</p>
+    </section>
+
+    <section class="c12 top">
       <div class="ctl"><div class="seg" role="group" aria-label="Chart view" id="views"><button data-v="cum">Running total</button><button data-v="day">Daily</button><button data-v="month">Monthly</button></div>
         <div class="plan"><span>Compare with</span><div class="seg" role="group" aria-label="Plan to compare with" id="plans"><button data-plan="20">Pro $20</button><button data-plan="100">Max $100</button><button data-plan="200">Max $200</button><button data-plan="0">None</button></div></div></div>
       <h2 id="mainT">Running total</h2><p class="sub" id="mainS"></p>
       <div class="legend" id="mainL"></div>
       <div class="fig" id="main"><svg role="img" aria-label="Cost over time by model"></svg></div>
     </section>
-    <div class="c4 panel verdict top" id="verdict"></div>
 
     <section class="c4">
       <h2 id="modT">Model mix</h2><p class="sub">Share of cost. Click a model to filter the page.</p>
@@ -228,6 +256,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 <div id="tip" role="tooltip"></div>
 
 <script>/*__PERIODS__*/</script>
+<script>/*__WINDOWS__*/</script>
 <script>const DATA=/*__DATA__*/null;</script>
 <script>
 {
@@ -312,7 +341,7 @@ function render() {
   document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
   document.querySelectorAll('#plans button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.plan === S.plan));
   $('hide').setAttribute('aria-pressed', S.hide);
-  header(); tiles(); verdict(); mainChart(); models(); heat(); projects(); sessions(); tokens();
+  header(); valueLine(); tiles(); usageWindows(); mainChart(); models(); heat(); projects(); sessions(); tokens();
 }
 
 const LABEL = { '7d': 'Last 7 days', '30d': 'Last 30 days', month: 'This month', all: 'All logged days' };
@@ -384,24 +413,13 @@ function tiles() {
 function deltaHtml(d, tail) { return d === null ? tail : '<b>' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(Math.round(d * 100)) + '%</b> ' + tail; }
 
 function fmtX(x) { return x >= 1.95 ? Math.round(x) + '×' : x >= 0.1 ? x.toFixed(1) + '×' : 'under 0.1×'; }
-function verdict() {
-  const A = CUR, n = DAYS.length, plan = S.plan, perDay = A.cost / n;
-  const plans = [20, 100, 200].map(p => [p, planCost(p, n)]);
-  const max = Math.max(A.cost, ...plans.map(x => x[1])) || 1;
-  const fm = usdG([A.cost, ...plans.map(x => x[1])]), fp = usdG([perDay * PM]);
-  const pc = plan ? planCost(plan, n) : 0;
-  // Line 2 and the sentence always exist, so the panel keeps its shape.
-  const mult = plan ? fmtX(A.cost / pc) + ' the $' + plan + ' plan price' : 'No plan selected';
-  const sentence = !plan ? 'Pick a plan above to compare. The bars show what each plan costs for the same ' + n + ' days.'
-    : A.cost > pc ? 'For these ' + n + ' days, paying per token would cost more than the $' + plan + ' plan. On price alone, the plan is the better deal.'
-    : 'For these ' + n + ' days, paying per token would cost less than the $' + plan + ' plan. On price alone, paying per token is cheaper.';
-  const filtered = S.project !== null || S.model !== null;
-  const row = (lbl, v, col, b) => '<div class="vrow"><span' + (b ? ' style="font-weight:600"' : '') + '>' + lbl + '</span><span class="tr"><i style="width:' + (v / max * 100) + '%;background:' + col + '"></i></span><span class="num">' + fm(v) + '</span></div>';
-  $('verdict').innerHTML = '<h2>Is a plan worth it?</h2><p class="big">' + fm(A.cost) + ' <span class="bs">at API prices</span></p>' +
-    '<p class="mult">' + mult + '</p><p class="vs">' + sentence + '</p>' +
-    row('Your use', A.cost, 'var(--acc)', true) + plans.map(([p, c]) => row('$' + p + ' plan', c, p === plan ? 'var(--ink)' : 'var(--faint)', p === plan)).join('') +
-    '<div class="pace"><div><b>' + fp(perDay) + '</b><small>per day</small></div><div><b>' + fp(perDay * 7) + '</b><small>per week</small></div><div><b>' + fp(perDay * PM) + '</b><small>per month</small></div></div>' +
-    '<p class="note">At this range\'s pace, averaged over all ' + n + ' days. Plans have usage limits; this compares price only.' + (filtered ? ' Filtered: this counts only part of your use, but a plan covers all of it.' : '') + '</p>';
+// One line, near the top: what the selected plan gave you at API prices.
+function valueLine() {
+  const A = CUR, n = DAYS.length, plan = S.plan, fm = usdG([A.cost]);
+  const span = LABEL[S.preset].toLowerCase(), filt = S.project !== null || S.model !== null ? ' <small>(filtered)</small>' : '';
+  $('value').innerHTML = plan
+    ? '<b>Your $' + plan + ' plan gave you ' + fm(A.cost) + ' of use at API prices</b> <small>(' + fmtX(A.cost / planCost(plan, n)) + ' its price for the ' + span + ')</small>' + filt
+    : '<b>' + fm(A.cost) + ' of use at API prices</b> <small>(' + span + ')</small>' + filt;
 }
 
 // The chart frame: the same margins in every view and plan choice, so the plot area never
@@ -502,6 +520,88 @@ function mainChart() {
   $('mainS').textContent = 'Every logged month (the range buttons don\'t apply); partial months are marked. ' + (plan ? 'The dashed line is the ' + pl + '\'s monthly price.' : 'Pick a plan above to draw its price.');
   $('mainL').innerHTML = modelLegend + planSlot(pl + ' per month');
   mount(el, (svg, W, H) => drawBars(svg, W, H, B, { wide: true, ref: plan ? { amt: plan, label: pl } : null }));
+}
+
+// ---- Usage windows (lib/windows.js has the rule) ----
+const Wn = Windows;
+const rowTok = k => C.i[k] + C.o[k] + C.w[k] + C.r[k];
+function winStats(w) { // cost, tokens, replies and the top project and model of one window
+  const o = { start: w.start, end: w.end, c: 0, t: 0, n: w.rows.length, p: new Map(), m: new Map() };
+  for (const k of w.rows) { const c = COST[k], p = D.sessions[C.s[k]][1]; o.c += c; o.t += rowTok(k); o.p.set(p, (o.p.get(p) || 0) + c); o.m.set(C.m[k], (o.m.get(C.m[k]) || 0) + c); }
+  return o;
+}
+const topOf = mp => { let b = null; for (const [k, v] of mp) if (!b || v > b[1]) b = [k, v]; return b; };
+const fWin = (a, b) => { const d = new Date(a); return DN[(d.getDay() + 6) % 7] + ' ' + fDay(a) + ', ' + pad(d.getHours()) + ':00–' + pad(new Date(b).getHours()) + ':00'; };
+// Share list for a 100% bar: top 3 + "other".
+function shares(mp, name, col) {
+  const all = [...mp].sort((a, b) => b[1] - a[1]), tot = sum(all.map(x => x[1])) || 1, top = all.slice(0, 3), rest = sum(all.slice(3).map(x => x[1]));
+  const L = top.map(([k, v], i) => ({ name: name(k), v, col: col(k, i) })); if (rest > 0) L.push({ name: 'other', v: rest, col: 'var(--grid)' });
+  return '<div class="sbar">' + L.map(x => '<i style="flex:' + x.v / tot + ';background:' + x.col + '" title="' + esc(x.name) + ' ' + pct(x.v / tot) + '"></i>').join('') + '</div>' +
+    '<p class="slg">' + L.map(x => '<b>' + esc(x.name) + '</b> ' + pct(x.v / tot)).join(' · ') + '</p>';
+}
+const PROJ_SHADES = [100, 66, 40];
+function usageWindows() {
+  const all = Wn.windows(TS, k => include(k));
+  const inR = all.filter(w => w.first >= R.start && w.first <= R.end).map(winStats);
+  const last = all.length ? winStats(all[all.length - 1]) : null, live = last && ASOF < last.end;
+  const fm = usdG(inR.map(w => w.c));
+  const busiest = inR.slice().sort((a, b) => b.c - a.c).slice(0, 5);
+  const med = Wn.median(inR.map(w => w.c));
+  $('w5S').textContent = inR.length
+    ? inR.length + ' windows in this range; a typical one cost ' + fm(med) + ', the busiest ' + fm(busiest[0].c) + '. ' + (live ? 'The current window ends at ' + pad(new Date(last.end).getHours()) + ':00.' : 'Highlighted: your most recent window.')
+    : 'No use in this range.';
+  // Chart: every window in the range, placed on the time axis; the latest one highlighted.
+  mount($('w5'), (svg, W, H) => {
+    const F = frame(W, H), { narrow, mL, mT, PW, PH } = F, t0 = R.start, t1 = Math.max(R.end, t0 + 1);
+    const max = Math.max(0, ...inR.map(w => w.c)) * 1.12 || 1, st = step(max, 3);
+    const x = t => mL + (t - t0) / (t1 - t0) * PW, y = v => mT + PH - v / max * PH;
+    let o = plotRect(F);
+    for (let g = 0; g <= max; g += st) o += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--grid)"/><text x="' + (mL - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + usd(g).replace('.00', '') + '</text>';
+    inR.forEach((w, i) => { const a = Math.max(x(w.start), mL), b = Math.min(x(w.end), mL + PW), isLast = last && w.start === last.start;
+      o += '<rect x="' + a + '" y="' + y(w.c) + '" width="' + Math.max(2, b - a - 1) + '" height="' + (y(0) - y(w.c)) + '" fill="' + (isLast ? 'var(--acc)' : 'color-mix(in oklab,var(--acc) 38%,var(--bg))') + '" rx="1"/>'; });
+    o += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--faint)"/>';
+    if (last && last.end > t0) { const lx = Math.min(x(last.start), mL + PW), ly = y(last.c);
+      o += narrow ? '' : '<text class="k" x="' + (mL + PW + 6) + '" y="' + (ly + 4) + '">' + (live ? 'Now ' : 'Latest ') + fm(last.c) + '</text>'; }
+    const days = DAYS.length, every = Math.ceil(days / (narrow ? 4 : 8));
+    for (let i = 0; i < days; i += every) o += '<text x="' + x(DAYS[i]) + '" y="' + (H - 6) + '">' + fDay(DAYS[i]) + '</text>';
+    o += inR.map((w, i) => '<rect class="hit" tabindex="0" data-i="' + i + '" x="' + Math.max(mL, x(w.start) - 2) + '" y="' + mT + '" width="' + Math.max(5, x(w.end) - x(w.start) + 4) + '" height="' + PH + '" fill="transparent"/>').join('');
+    svg.innerHTML = o;
+    svg.querySelectorAll('.hit').forEach(h => { const w = inR[+h.dataset.i], tp = topOf(w.p), tm = topOf(w.m);
+      hover(h, () => '<b>' + usd(w.c) + '</b> ' + fWin(w.start, w.end) + '<br>' + tok(w.t) + ' tokens, ' + exact(w.n) + ' replies<br>Top project: ' + esc(pName(tp[0])) + '<br>Top model: ' + esc(mName(tm[0]))); });
+  });
+  // Busiest windows: always five rows, so the section keeps its height.
+  const rows = busiest.map(w => { const tp = topOf(w.p), tm = topOf(w.m), isLast = last && w.start === last.start;
+    return '<tr class="' + (isLast ? 'cur' : '') + '"><td class="nw">' + fWin(w.start, w.end) + (isLast && live ? ' (now)' : '') + '</td><td class="n"><b>' + fm(w.c) + '</b></td><td class="n hm">' + tok(w.t) + '</td><td class="n hm">' + exact(w.n) + '</td><td class="t">' + esc(pName(tp[0])) + ' <span style="color:var(--mut)">' + pct(tp[1] / (w.c || 1)) + '</span></td><td class="t hm">' + esc(mName(tm[0])) + ' <span style="color:var(--mut)">' + pct(tm[1] / (w.c || 1)) + '</span></td></tr>'; });
+  while (rows.length < 5) rows.push('<tr><td class="nw" style="color:var(--faint)">—</td><td></td><td class="hm"></td><td class="hm"></td><td></td><td class="hm"></td></tr>');
+  $('wtop').innerHTML = '<thead><tr><th>Busiest windows</th><th class="n">Cost</th><th class="n hm">Tokens</th><th class="n hm">Replies</th><th>Top project</th><th class="hm">Top model</th></tr></thead><tbody>' + rows.join('') + '</tbody>';
+
+  // Weeks: every logged week (Monday start); this week vs the median full week.
+  const weeks = Wn.weekTotals(TS, k => COST[k], k => include(k), FIRST, ASOF);
+  const wTok = Wn.weekTotals(TS, rowTok, k => include(k), FIRST, ASOF);
+  const typ = Wn.typicalWeek(weeks, FIRST, ASOF), typT = Wn.typicalWeek(wTok, FIRST, ASOF), cur = weeks[weeks.length - 1], curT = wTok[wTok.length - 1];
+  const fw = usdG(weeks.map(w => w.total).concat(typ.median || 0));
+  $('wkS').innerHTML = cur ? '<b>This week so far: ' + fw(cur.total) + '</b> (' + tok(curT.total) + ' tokens) · ' + (typ.full ? 'typical week (dashed line): ' + fw(typ.median) + ' (' + tok(typT.median) + ' tokens; median of ' + typ.full + ' full week' + (typ.full === 1 ? '' : 's') + ')' : 'no full week logged yet') + '. Weeks start Monday.' : 'No use logged.';
+  mount($('wk'), (svg, W, H) => {
+    const F = frame(W, H), { narrow, mL, mT, PW, PH } = F, n = weeks.length || 1;
+    const max = Math.max(0, typ.median || 0, ...weeks.map(w => w.total)) * 1.12 || 1, st = step(max, 3), slot = PW / n, bw = Math.min(40, slot * 0.7), y = v => mT + PH - v / max * PH;
+    let o = plotRect(F);
+    for (let g = 0; g <= max; g += st) o += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--grid)"/><text x="' + (mL - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + usd(g).replace('.00', '') + '</text>';
+    weeks.forEach((w, i) => { const isCur = i === weeks.length - 1; o += '<path d="' + topPath(mL + i * slot + (slot - bw) / 2, y(w.total), bw, y(0) - y(w.total), 3) + '" fill="' + (isCur ? 'var(--acc)' : 'color-mix(in oklab,var(--acc) 38%,var(--bg))') + '"/>'; });
+    o += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--faint)"/>';
+    if (typ.full) { const yy = y(typ.median); o += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>'; }
+    const every = Math.ceil(n / (narrow ? 3 : 5)); for (let i = 0; i < n; i += every) o += '<text x="' + (mL + i * slot + slot / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + fDay(weeks[i].start) + '</text>';
+    o += weeks.map((w, i) => '<rect class="hit" tabindex="0" data-i="' + i + '" x="' + (mL + i * slot) + '" y="' + mT + '" width="' + slot + '" height="' + PH + '" fill="transparent"/>').join('');
+    svg.innerHTML = o;
+    svg.querySelectorAll('.hit').forEach(h => { const i = +h.dataset.i; hover(h, () => '<b>' + usd(weeks[i].total) + '</b> week of ' + fDay(weeks[i].start) + (i === weeks.length - 1 ? ' (so far)' : '') + '<br>' + tok(wTok[i].total) + ' tokens, ' + exact(weeks[i].n) + ' replies'); });
+  });
+
+  // What burned the most: in the busiest windows, and in the busiest week of the range.
+  const pm = new Map(), mm = new Map(); for (const w of busiest) { for (const [k, v] of w.p) pm.set(k, (pm.get(k) || 0) + v); for (const [k, v] of w.m) mm.set(k, (mm.get(k) || 0) + v); }
+  const wInR = weeks.filter(w => w.end > R.start && w.start <= R.end), bw = wInR.slice().sort((a, b) => b.total - a.total)[0];
+  const wp = new Map(), wm = new Map(); if (bw) for (let k = 0; k < N; k++) if (TS[k] >= bw.start && TS[k] < bw.end && include(k)) { const p = D.sessions[C.s[k]][1]; wp.set(p, (wp.get(p) || 0) + COST[k]); wm.set(C.m[k], (wm.get(C.m[k]) || 0) + COST[k]); }
+  const pc = (k, i) => 'color-mix(in oklab,var(--acc) ' + PROJ_SHADES[i] + '%,var(--bg))';
+  const block = (title, p, m) => '<div><h4>' + title + '</h4>' + (p.size ? shares(p, k => pName(k), pc) + shares(m, k => mName(k), k => mCol(k)) : '<div class="sbar"></div><p class="slg">No use.</p><div class="sbar"></div><p class="slg"></p>') + '</div>';
+  $('burn').innerHTML = block('In your ' + (busiest.length || 5) + ' busiest windows: projects, then models', pm, mm) + block(bw ? 'In your busiest week (from ' + fDay(bw.start) + ')' : 'In your busiest week', wp, wm);
 }
 
 function rowsHtml(list, total, kind) {
@@ -620,6 +720,7 @@ function assumptions() {
   $('as').innerHTML = '<div><p><b>API-equivalent, not what you pay.</b> Each reply is priced at Anthropic\'s public API list prices; a plan charges a flat fee with usage limits.</p>' +
     '<p><b>Rates per million tokens</b> (prices as of ' + esc(D.pricesAsOf) + ', in lib/rates.js): ' + Object.keys(R).map(m => esc(NAMES[m] || m) + ' ' + fr(R[m].input) + ' in, ' + fr(R[m].output) + ' out, ' + fr(R[m].read) + ' cache read').join('; ') + '. Cache writes cost 1.25× input (5-minute) or 2× (1-hour). Haiku prompts over 100K tokens: ' + fr(D.haikuLong.input) + ' / ' + fr(D.haikuLong.output) + '. No reply used fast mode.</p></div>' +
     '<div><p><b>Each reply counted once.</b> Claude Code logs one reply as several lines and copies replies into resumed sessions; matching on message id + request id turned ' + exact(st.assistantLines) + ' lines into ' + exact(st.replies) + ' replies. A copy counts for the session where it first appeared. Left out: ' + st.skippedSynthetic + ' "synthetic" placeholders and ' + st.badLines + ' unreadable lines.</p>' +
+    '<p><b>5-hour windows</b>: replies in time order; a reply at or after the current window\'s end opens a new window, which starts at that reply\'s time rounded down to the hour and ends 5 hours later (a reply exactly at the end opens the next one). Gaps have no windows. <b>Weeks</b> start Monday 00:00 local time; the typical week is the median of full logged weeks. Anthropic doesn\'t publish exact limits, so none are shown.</p>' +
     '<p><b>Projected month-end</b> = this month so far + (cost in the last 14 days ÷ 14) × days left in the month. Plans are prorated at ' + PM.toFixed(2) + ' days a month.</p></div>' +
     '<div><p><b>Gap to Claude Code\'s own counter.</b> It records ' + usd(cs.theirs) + ' for ' + cs.sessions + ' sessions against ' + usd(cs.allOurs) + ' here. At these rates its own token counts give exactly its own figure, so the prices agree; the difference is tokens that never appear as a reply in the logs, most likely background calls such as titles and summaries.</p>' +
     '<p><b>Time zone</b> ' + esc(TZ) + ' (this browser). <b>History</b> starts ' + fDay(FIRST) + ': Claude Code deletes logs after about 30 days unless <code>cleanupPeriodDays</code> is raised.</p></div>';

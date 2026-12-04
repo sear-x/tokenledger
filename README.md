@@ -1,8 +1,8 @@
 # tokenledger
 
-**See what your Claude Code use would cost at API prices, and whether a subscription plan is worth it. One command, one local HTML file.**
+**See how your Claude Code use falls into 5-hour windows and weeks, where it goes (projects, models, sessions), and what it would cost at API prices. One command, one local HTML file.**
 
-![tokenledger dashboard, built from made-up demo data](docs/demo-light.png)
+![tokenledger: headline tiles and usage windows, built from made-up demo data](docs/demo-overview.png)
 
 *Screenshot from `--demo` data. Every name and number in it is made up.*
 
@@ -34,15 +34,21 @@ There is nothing to install: the tool has no dependencies and no build step.
 
 ## What you'll see
 
+- **Usage windows.** Claude plans limit use per 5-hour window and per week, so the page shows your own patterns in those terms:
+  - **5-hour windows:** a chart of every window in the range (the current or latest one highlighted) and your five busiest windows, with their cost, tokens, replies, top project and top model.
+  - **Weeks:** your weekly totals, and this week so far against your typical week (the median of your full weeks). Weeks start on Monday.
+  - **What burned the most:** the share by project and by model in your busiest windows and your busiest week.
+  - Anthropic doesn't publish exact limits, so tokenledger never shows a "% of your limit". These are your own peaks.
+- **Where it goes:** model mix, a **weekday × hour heatmap**, **top projects**, and a **sessions table**. The table is searchable and sortable; click a session for its timeline and per-model tokens.
 - **Headline tiles:** cost at API list prices, projected month-end, cost per active day and cache-read share. Each shows the change against the previous period and a small trend line.
-- **Running total vs. a plan** (the default chart): your cumulative cost against the straight line of what a Pro $20, Max $100 or Max $200 plan costs over the same days. A steeper line means a heavier day.
-- **Daily** and **Monthly** views by model. The monthly view draws the plan's monthly price as a line.
-- **"Is a plan worth it?":** your cost as a multiple of the plan you picked, with your pace per day, week and month.
-- **Model mix**, a **weekday × hour heatmap**, **top projects**, and a **sessions table**. The table is searchable and sortable; click a session for its timeline and per-model tokens.
+- **One value line** under the header, such as "Your $100 plan gave you $382.51 of use at API prices (4× its price)". It follows the plan you pick (Pro $20, Max $100, Max $200 or None).
+- **Cost charts:** a running total against the plan's prorated price (the default), and daily and monthly views by model.
 - **Tokens and cache:** input, output, cache writes and cache reads, plus how much prompt caching saved.
 - Range presets (7 days, 30 days, this month, all), filters by clicking a model or a project, and light and dark themes.
 
-![Daily view](docs/demo-daily.png)
+![Cost chart, model mix and weekday × hour heatmap, from demo data](docs/demo-charts.png)
+
+**How a 5-hour window is counted:** replies are taken in time order. A reply at or after the end of the current window opens a new one. The new window starts at that reply's time, rounded down to the whole hour, and ends exactly 5 hours later; a reply exactly at the end opens the next window. Stretches with no replies have no windows. This is a reconstruction from your logs, not Anthropic's own meter.
 
 ## Privacy
 
@@ -86,7 +92,7 @@ When your oldest log is recent, the page shows this same notice near the top. Yo
 
 ## Cost is an estimate, not your bill
 
-Every reply is priced at the public **API list prices**, which is what the same tokens would cost if you paid per token. If you're on a subscription plan, you pay the plan's flat fee instead, and plans have usage limits. The plan comparison is about price only.
+Every reply is priced at the public **API list prices**, which is what the same tokens would cost if you paid per token. If you're on a subscription plan, you pay the plan's flat fee instead, and plans have usage limits. The plan comparison is about price only, and the usage windows show your own patterns, not your plan's limits.
 
 Each reply is counted once. Claude Code writes a reply as several log lines and copies replies into resumed sessions, so tokenledger matches on message id and request id.
 

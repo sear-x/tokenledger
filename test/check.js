@@ -191,20 +191,70 @@ const eq = (a, b, msg) => { assert.deepStrictEqual(a, b, msg); passed++; };
     eq(frame(400, 260).mR, 8, 'narrow charts put labels inside instead');
     eq(frame(734, 320), { narrow: false, mL: 48, mR: 104, mT: 20, mB: 24, PW: 582, PH: 276 }, 'plot box: the numbers the screenshots measured');
     eq(/function frame\(W, H\)/.test(src) && !/plan|ref/.test(src), true, 'the frame does not depend on the plan or the reference line');
-    eq((page.match(/frame\(W, H\)/g) || []).length, 3, 'both the running total and the bar charts use the frame');
+    eq((page.match(/frame\(W, H\)/g) || []).length, 5, 'the running total, the bar charts and both window charts use the frame');
     eq(/mR = opt\.ref|mR = narrow \? 8 : 96/.test(page), false, 'no chart picks its own right margin any more');
-    eq((page.match(/plotRect\(F\)/g) || []).length, 2, 'both chart kinds mark their plot area');
+    eq((page.match(/plotRect\(F\)/g) || []).length, 4, 'every chart marks its plot area');
     eq(page.includes('<span class="slot" aria-hidden="true">'), true, 'legend keeps a hidden plan slot when no plan is drawn');
     eq(/#mainS\{min-height:3em\}/.test(page) && /\.legend\{[^}]*min-height:18px/.test(page), true, 'subtitle and legend keep fixed heights');
-    eq(/\.vrow\{display:grid;grid-template-columns:7\.5em minmax\(0,1fr\) 5\.2em/.test(page), true, 'verdict value column has a fixed width, so the tracks line up');
-    eq(/'<p class="mult">' \+ mult \+ '<\/p><p class="vs">' \+ sentence/.test(page), true, 'verdict always has the same lines');
-    eq(page.includes("row('Your use', A.cost, 'var(--acc)', true)"), true, '"Your use" has one colour in every plan state');
+    // v6: one value line instead of the plan panel; the usage windows section in its place.
+    eq(/id="verdict"|function verdict\(/.test(page), false, 'the plan panel is gone');
+    eq(/<p class="value" id="value"><\/p>/.test(page) && /\.value\{[^}]*white-space:nowrap[^}]*min-height:1\.5em/.test(page), true, 'the value line is one fixed-height line');
+    eq(/plan\s*\? '<b>Your \$' \+ plan \+ ' plan gave you ' \+ fm\(A\.cost\) \+ ' of use at API prices<\/b>/.test(page) && page.includes(": '<b>' + fm(A.cost) + ' of use at API prices</b>"), true, 'value line: with a plan and with None');
+    eq(page.includes('<section class="c12" id="winSec">') && page.includes('<section class="c12 top">'), true, 'usage windows under the tiles; the cost chart takes the full width');
+    eq(page.includes("while (rows.length < 5) rows.push("), true, 'the busiest-windows table always has five rows');
+    eq(/\.wnote\{[^}]*min-height:3em/.test(page) && /\.slg\{[^}]*min-height:1\.5em/.test(page), true, 'window notes and share legends keep fixed heights');
+    eq(page.includes("Anthropic doesn't publish exact plan limits"), true, 'says the limits are not published');
+    eq(/% of your (plan )?limit|of your limit used/i.test(page), false, 'never claims a share of the real limit');
+    eq(page.includes('<b>5-hour windows</b>: ') && page.includes('<b>Weeks</b> start Monday 00:00 local time'), true, 'Assumptions state the window rule and the week start');
     eq(page.includes('.notice[hidden]{display:none}'), true, 'the retention notice can be hidden');
     eq(page.includes('cleanupPeriodDays": 365') && page.includes('%USERPROFILE%'), true, 'retention notice gives the setting and both paths');
     // One money format per group.
     const usdG = new Function(page.slice(page.indexOf('const usdG'), page.indexOf('\n', page.indexOf('const usdG'))) + '; return usdG;')();
     eq([1963, 19.71, 98.56].map(usdG([1963, 19.71, 98.56])), ['$1,963', '$20', '$99'], 'group with $1,000+: whole dollars');
     eq([482.85, 19.71, 0.004].map(usdG([482.85, 19.71, 0.004])), ['$482.85', '$19.71', '<$0.01'], 'smaller group: cents for all');
+  }
+
+  // 7. Usage windows and weeks (lib/windows.js, also inlined into the page). Local time.
+  {
+    const W = require('../lib/windows');
+    const t = (d, h, m = 0, sec = 0) => new Date(2026, 10, d, h, m, sec).getTime(); // November 2026; 30 Nov is a Monday
+    const win = (ts, inc) => W.windows(ts, inc).map(w => [w.start, w.end, w.rows]);
+    eq(win([t(3, 10, 37)]), [[t(3, 10), t(3, 15), [0]]], 'a single reply: one window from the hour it falls in');
+    eq(win([t(3, 10, 30), t(3, 14, 59, 59)]), [[t(3, 10), t(3, 15), [0, 1]]], 'a reply one second before the end stays in the window');
+    eq(win([t(3, 10, 30), t(3, 15)]), [[t(3, 10), t(3, 15), [0]], [t(3, 15), t(3, 20), [1]]], 'a reply exactly 5 hours after the start opens the next window');
+    eq(win([t(3, 10), t(3, 15, 20)]).map(w => w[0]), [t(3, 10), t(3, 15)], 'the next window starts at its first reply, rounded down to the hour');
+    eq(win([t(3, 9, 5), t(3, 22, 15)]), [[t(3, 9), t(3, 14), [0]], [t(3, 22), t(4, 3), [1]]], 'gaps have no windows');
+    eq(win([t(3, 22, 10), t(4, 2, 30), t(4, 3)]), [[t(3, 22), t(4, 3), [0, 1]], [t(4, 3), t(4, 8), [2]]], 'a window crosses midnight');
+    eq(win([t(29, 23), t(30, 1)]).length, 1, 'a window crosses the week start (Sunday into Monday)');
+    eq(W.weekStart(t(29, 23)) === t(23, 0) && W.weekStart(t(30, 1)) === t(30, 0), true, 'weeks start Monday 00:00 local');
+    eq(win([]), [], 'no replies, no windows');
+    // Totals equal the sum of the windows, and of the weeks.
+    const ts = [], val = [];
+    for (let i = 0; i < 400; i++) { ts.push(t(1, 0) + Math.floor(i * 2.7e6 + (i % 7) * 4e6)); val.push((i % 13) + 0.25); }
+    ts.sort((a, b) => a - b);
+    const total = val.reduce((a, b) => a + b, 0), ws = W.windows(ts);
+    eq(ws.reduce((a, w) => a + w.rows.length, 0), ts.length, 'every reply is in exactly one window');
+    near(ws.reduce((a, w) => a + w.rows.reduce((b, k) => b + val[k], 0), 0), total, 'window totals add up to the total');
+    eq(ws.every((w, i) => w.end - w.start === 5 * W.HOUR && w.start % W.HOUR === new Date(w.start).getTimezoneOffset() * -60000 % W.HOUR && (i === 0 || w.start >= ws[i - 1].end)), true, 'windows are 5 hours, start on the hour, never overlap');
+    const wk = W.weekTotals(ts, k => val[k]);
+    near(wk.reduce((a, w) => a + w.total, 0), total, 'week totals add up to the total');
+    eq(wk.every((w, i) => i === 0 || w.start === wk[i - 1].end), true, 'weeks are back to back, empty weeks included');
+    // Filters: a filtered-out reply neither counts nor opens a window.
+    const odd = k => k % 2 === 1, wf = W.windows(ts, odd);
+    eq(wf.every(w => w.rows.every(odd)), true, 'filtered windows hold only matching replies');
+    near(wf.reduce((a, w) => a + w.rows.reduce((b, k) => b + val[k], 0), 0), val.reduce((a, v, k) => a + (odd(k) ? v : 0), 0), 'filtered window totals add up to the filtered total');
+    eq(win([t(3, 9), t(3, 13), t(3, 16)], k => k !== 0), [[t(3, 13), t(3, 18), [1, 2]]], 'with the first reply filtered out, the window starts at the next one');
+    // Typical week: median of full weeks only (not the partial first week or the current one).
+    eq([W.median([3, 1, 2]), W.median([4, 1, 3, 2]), W.median([])], [2, 2.5, null], 'median: odd, even, empty');
+    const weeks = [[9, 2], [16, 10], [23, 30], [30, 20]].map(([d, v]) => ({ start: t(d, 0), end: t(d + 7, 0), total: v }));
+    eq(W.typicalWeek(weeks, t(11, 15), t(30, 12)), { median: 20, full: 2 }, 'typical week skips the partial first week and this week');
+    eq(W.typicalWeek(weeks, t(9, 0), t(30, 12)), { median: 10, full: 3 }, 'a first week fully covered by the logs counts');
+    eq(W.typicalWeek(weeks.slice(-1), t(30, 1), t(30, 12)), { median: null, full: 0 }, 'no full week yet');
+    const zf = W.weekTotals([t(2, 10)], () => 1, null, t(2, 10), t(20, 0));
+    eq(zf.map(w => w.total), [1, 0, 0], 'weeks with no use are zero-filled up to now');
+    // The page runs this same file.
+    const html = build.renderHtml({});
+    eq(html.includes('root.Windows = api') && !html.includes('/*__WINDOWS__*/'), true, 'windows.js is inlined into the page');
   }
 
   console.log(`all checks passed (${passed} assertions)`);

@@ -29,11 +29,11 @@ for (const v of ['cum', 'month', 'day']) for (const p of [20, 100, 200, 0])
 const MEASURE = "(() => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(v => Math.round(v * 10) / 10); };" +
   " const svg = document.querySelector('#main svg'), pr = svg.querySelector('.plot'), g = svg.querySelector('line');" +
   " const plot = pr ? ['x', 'y', 'width', 'height'].map(a => +pr.getAttribute(a)) : g ? [+g.getAttribute('x1'), null, +g.getAttribute('x2') - +g.getAttribute('x1'), null] : null;" +
-  " return JSON.stringify({ plot, main: r(document.getElementById('main')), legend: r(document.getElementById('mainL')), title: r(document.getElementById('mainT')), sub: r(document.getElementById('mainS')), verdict: r(document.getElementById('verdict')), tracks: [...document.querySelectorAll('#verdict .vrow .tr')].map(r) }); })()";
+  " return JSON.stringify({ plot, main: r(document.getElementById('main')), legend: r(document.getElementById('mainL')), title: r(document.getElementById('mainT')), sub: r(document.getElementById('mainS')), value: r(document.getElementById('value')), windows: r(document.getElementById('winSec')), w5: r(document.getElementById('w5')), wk: r(document.getElementById('wk')), wtop: r(document.getElementById('wtop')) }); })()";
 // Page-wide sweep: the same page in many states, with the boxes of its main parts.
 const MEASURE_PAGE = "(() => { const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top + scrollY, b.width, b.height].map(v => Math.round(v * 10) / 10); };" +
   " const q = sel => [...document.querySelectorAll(sel)].map(r);" +
-  " return JSON.stringify({ header: r(document.querySelector('header')), ctx: r(document.getElementById('ctx')), notice: r(document.getElementById('hist')), tiles: q('#tiles .tile'), tileDl: q('#tiles .dl'), mainSec: r(document.getElementById('main').closest('section')), plot: (p => p && ['x','y','width','height'].map(a => +p.getAttribute(a)))(document.querySelector('#main .plot')), verdict: r(document.getElementById('verdict')), vtracks: q('#verdict .vrow .tr'), models: r(document.getElementById('models')), mtracks: q('#models .r .tr'), heat: r(document.getElementById('heat')), projects: r(document.getElementById('projects')), ptracks: q('#projects .r .tr'), sess: r(document.getElementById('sess')), sessT: r(document.getElementById('sessT')), tk: r(document.getElementById('tk')), dialog: r(document.getElementById('dlg').open ? document.querySelector('#dlg .dlg') : null) }); })()";
+  " return JSON.stringify({ header: r(document.querySelector('header')), ctx: r(document.getElementById('ctx')), notice: r(document.getElementById('hist')), tiles: q('#tiles .tile'), tileDl: q('#tiles .dl'), mainSec: r(document.getElementById('main').closest('section')), plot: (p => p && ['x','y','width','height'].map(a => +p.getAttribute(a)))(document.querySelector('#main .plot')), value: r(document.getElementById('value')), windows: r(document.getElementById('winSec')), wtop: r(document.getElementById('wtop')), burn: r(document.getElementById('burn')), models: r(document.getElementById('models')), mtracks: q('#models .r .tr'), heat: r(document.getElementById('heat')), projects: r(document.getElementById('projects')), ptracks: q('#projects .r .tr'), sess: r(document.getElementById('sess')), sessT: r(document.getElementById('sessT')), tk: r(document.getElementById('tk')), dialog: r(document.getElementById('dlg').open ? document.querySelector('#dlg .dlg') : null) }); })()";
 const sw = (name, act, extra) => Object.assign({ name: PREFIX + 'sweep-' + name, w: 1440, scheme: 'light', full: true, measure: 'page', act }, extra || {});
 const SWEEP = [
   sw('base', ''),
@@ -53,11 +53,16 @@ const SWEEP = [
   sw('375-none', click('#plans [data-plan=\"0\"]'), { w: 375, mobile: true }),
   sw('375-monthly', click('#views [data-v=\"month\"]'), { w: 375, mobile: true }),
 ];
+// crop: [first element, last element] (CSS selectors); the shot runs from the top of the first
+// one's section to the bottom of the last one's, plus a fixed margin, never cutting a heading.
 const README = [
-  { name: 'demo-light', w: 1280, scheme: 'light', full: false, h: 860 },
-  { name: 'demo-dark', w: 1280, scheme: 'dark', full: false, h: 860 },
-  { name: 'demo-daily', w: 1280, scheme: 'light', full: false, h: 860, act: click('#views [data-v=\"day\"]') },
+  { name: 'demo-overview', w: 1280, scheme: 'light', crop: ['header', '#winSec'] },
+  { name: 'demo-charts', w: 1280, scheme: 'light', crop: ['#main', '#heat'] },
+  { name: 'demo-overview-dark', w: 1280, scheme: 'dark', crop: ['header', '#winSec'] },
 ];
+const CROP = c => "(() => { const box = sel => { const e = document.querySelector(sel); const s = e.closest('section, header') || e; return s.getBoundingClientRect(); };" +
+  " const a = box(" + JSON.stringify(c[0]) + "), b = box(" + JSON.stringify(c[1]) + "); const els = [...document.querySelectorAll('header, main section, main .value, main .tiles')].map(e => e.getBoundingClientRect()).filter(r => r.top >= a.top - 1 && r.bottom <= b.bottom + 1);" +
+  " const bottom = Math.max(b.bottom, ...els.map(r => r.bottom)); return JSON.stringify([Math.max(0, a.top + scrollY - (a.top > 1 ? 16 : 0)), bottom + scrollY + 16]); })()";
 const MAIN = [
   { name: '1440-light', w: 1440, scheme: 'light', full: true },
   { name: '1440-dark', w: 1440, scheme: 'dark', full: true },
@@ -98,7 +103,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (s.measure) metrics[s.name] = JSON.parse((await cmd('Runtime.evaluate', { expression: s.measure === 'page' ? MEASURE_PAGE : MEASURE, returnByValue: true })).result.value);
     const sw = (await cmd('Runtime.evaluate', { expression: 'JSON.stringify([document.documentElement.scrollWidth, document.documentElement.clientWidth, document.documentElement.scrollHeight])', returnByValue: true })).result.value;
     const [scrollW, clientW, scrollH] = JSON.parse(sw);
-    const shot = await cmd('Page.captureScreenshot', s.full ? { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: s.w, height: scrollH, scale: 1 } } : { format: 'png' });
+    let clip = null;
+    if (s.crop) { const [t, b] = JSON.parse((await cmd('Runtime.evaluate', { expression: CROP(s.crop), returnByValue: true })).result.value); clip = { x: 0, y: t, width: s.w, height: Math.min(b, scrollH) - t, scale: 1 }; console.log(s.name.padEnd(22), 'crop y', Math.round(t), 'to', Math.round(t + clip.height)); }
+    const shot = await cmd('Page.captureScreenshot', clip ? { format: 'png', captureBeyondViewport: true, clip } : s.full ? { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: s.w, height: scrollH, scale: 1 } } : { format: 'png' });
     fs.writeFileSync(path.join(out, s.name + '.png'), Buffer.from(shot.data, 'base64'));
     console.log(s.name.padEnd(22), 'page height', scrollH, scrollW > clientW ? 'SIDEWAYS SCROLL ' + scrollW + '>' + clientW : 'no sideways scroll');
   }
