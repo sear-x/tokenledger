@@ -61,11 +61,11 @@ function parseArgs(argv) {
   return o;
 }
 
-// Open a file in the default browser without a shell string or any package.
+// Open a file in the default browser without invoking a shell interpreter.
 function openFile(file) {
   let cmd, args, opts = { detached: true, stdio: 'ignore' };
   if (process.platform === 'darwin') { cmd = 'open'; args = [file]; }
-  else if (process.platform === 'win32') { cmd = 'cmd'; args = ['/c', 'start', '""', '"' + file + '"']; opts.windowsVerbatimArguments = true; }
+  else if (process.platform === 'win32') { cmd = 'rundll32.exe'; args = ['url.dll,FileProtocolHandler', file]; }
   else { cmd = 'xdg-open'; args = [file]; }
   try { const p = spawn(cmd, args, opts); p.on('error', () => {}); p.unref(); return true; } catch { return false; }
 }
