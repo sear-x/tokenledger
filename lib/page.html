@@ -8,16 +8,18 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f1216);--surf:light-dark(#f6f7f9,#161a20);--ink:light-dark(#111418,#e9edf1);--mut:light-dark(#5b6470,#9ba5b0);--faint:light-dark(#8a939e,#6f7984);
 --rule:light-dark(#e3e6ea,#262c34);--grid:light-dark(#eef0f3,#1c2128);--hov:light-dark(#f0f2f5,#1b2027);
---acc:light-dark(#5b47d6,#a08ff2);--accw:light-dark(#ebe8fb,#26223d);--over:light-dark(#cf3f35,#f07067);
---m0:light-dark(#257de0,#338ced);--m1:light-dark(#f47230,#e76624);--m2:light-dark(#00b894,#00a888);--m3:light-dark(#f2a600,#d28e05);--m4:light-dark(#8a96a3,#6c7884)}
+--acc:light-dark(#7a2e74,#a964b4);--accw:light-dark(#f6ecf4,#2a1d2c);--over:light-dark(#cf3f35,#f07067);
+--m0:light-dark(#257de0,#338ced);--m1:light-dark(#f47230,#e76624);--m2:light-dark(#00b894,#00a888);--m3:light-dark(#f2a600,#d28e05);--m4:light-dark(#8a96a3,#6c7884);
+--heat0:light-dark(#bb91b6,#703879);--heat1:light-dark(#ab78a5,#854c8e);--heat2:light-dark(#9b6095,#9b60a4);--heat3:light-dark(#8b4784,#b175ba);--heat4:light-dark(#7a2e74,#c88bd1);
+--acct:light-dark(color-mix(in oklab,#7a2e74 50%,#ffffff),color-mix(in oklab,#a964b4 65%,#0f1216));--bar:light-dark(#a3abb5,#5a636e);--bar2:light-dark(#cdd2d8,#3b424c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
 .w{max-width:1200px;margin:0 auto;padding:0 max(3vw,16px)}
 header{position:sticky;top:0;z-index:5;background:color-mix(in oklab,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
-.bar1{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 0}
-.ttl{font-size:16px;font-weight:700;margin:0;white-space:nowrap}
+.bar1{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 0}
+.ttl{font-size:16px;font-weight:600;margin:0;white-space:nowrap}
 .seg{display:inline-flex;background:var(--surf);border:1px solid var(--rule);border-radius:8px;padding:2px;gap:2px}
 .seg button{font:inherit;font-size:13px;color:var(--mut);background:none;border:0;border-radius:6px;padding:0 12px;min-height:32px;cursor:pointer;white-space:nowrap}
 .seg button:hover{color:var(--ink);background:var(--hov)}
@@ -28,24 +30,22 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in oklab,var(--bg) 9
 .tbtn:hover{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips:empty{display:none}
-.chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;color:var(--ink);background:var(--accw);border:1px solid color-mix(in oklab,var(--acc) 40%,transparent);border-radius:999px;padding:4px 12px;cursor:pointer;max-width:100%}
+.chip{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13px;color:var(--ink);background:var(--accw);border:1px solid color-mix(in oklab,var(--acc) 40%,transparent);border-radius:999px;padding:4px 12px;cursor:pointer;max-width:100%}
 .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ctx{color:var(--mut);font-size:13px;margin:16px 0 12px}
 .g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
 .c8{grid-column:span 8}.c4{grid-column:span 4}.c7{grid-column:span 7}.c5{grid-column:span 5}.c12{grid-column:1/-1}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:16px}
-.tile{background:var(--surf);border-radius:10px;padding:14px 16px 10px;display:flex;flex-direction:column}
-.cap{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:0}
-.val{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:6px 0 0;white-space:nowrap}
+.tile{background:var(--surf);border-radius:12px;padding:16px;display:flex;flex-direction:column}
+.cap{font-size:13px;font-weight:500;color:var(--mut);margin:0}
+.val{font-size:32px;line-height:1.15;font-weight:600;margin:4px 0 0;white-space:nowrap}
 .unit{font-size:12px;color:var(--mut);margin:2px 0 0}
-.dl{font-size:12px;color:var(--mut);margin:8px 0 6px;min-height:18px}
+.dl{font-size:12px;color:var(--mut);margin:8px 0 0;min-height:18px}
 .dl b{color:var(--ink);font-weight:600}
-.spark{height:36px;margin-top:auto;position:relative}
-.spark svg{position:absolute;inset:0;width:100%;height:100%}
-.panel{border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
-h2{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:0 0 4px;text-wrap:balance}
-.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+.panel{border:1px solid var(--rule);border-radius:12px;padding:16px 20px}
+h2{font-size:20px;line-height:1.25;font-weight:600;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 16px;font-size:13px}
 .vrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;margin:8px 0;font-size:13px}
 .vrow.wide{grid-template-columns:9em minmax(0,1fr) 5.2em}
 .vrow .tr{height:12px;background:var(--grid);border-radius:0 4px 4px 0;position:relative}
@@ -54,10 +54,11 @@ h2{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:
 .note{color:var(--mut);font-size:12px;margin:10px 0 0}
 section{margin-top:32px}
 .hd{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin:0 0 6px;min-height:18px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mut);margin:0 0 6px;min-height:18px}
 .legend .slot{visibility:hidden}
 #mainT{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mainS{min-height:3em}
+@media(min-width:1100px){#mainS{min-height:1.5em}}
 .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .sw{width:10px;height:10px;border-radius:2px;flex:none;display:inline-block}
 .lk{width:14px;height:2px;flex:none;display:inline-block}
@@ -67,30 +68,32 @@ svg text{font-size:12px;fill:var(--mut);font-family:inherit;paint-order:stroke;s
 svg text.k{fill:var(--ink);font-weight:600}
 .hit{cursor:pointer}
 .hit:hover,.hit:focus{fill:color-mix(in oklab,var(--ink) 6%,transparent)}
-.rows{display:grid;gap:6px}
+.rows{display:grid;gap:4px}
 .rows.two{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
 .rows.two .r{grid-template-columns:minmax(8em,15em) minmax(0,1fr) 4.5em 3em}
 .top{margin-top:8px}
-.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:16px}
 .plan{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);white-space:nowrap}
 .warn{border:1px solid color-mix(in oklab,var(--over) 45%,transparent);background:color-mix(in oklab,var(--over) 8%,var(--bg));border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px}
-.notice{display:flex;gap:12px;align-items:flex-start;border:1px solid color-mix(in oklab,var(--acc) 45%,transparent);border-left:4px solid var(--acc);background:var(--accw);border-radius:8px;padding:12px 14px;margin:0 0 16px;font-size:14px}
+.notice{display:flex;gap:12px;align-items:flex-start;border:1px solid color-mix(in oklab,var(--acc) 45%,transparent);border-left:4px solid var(--acc);background:var(--accw);border-radius:8px;padding:12px 16px;margin:0 0 16px;font-size:14px}
 .notice[hidden]{display:none}
 .value{grid-column:1/-1;margin:0;font-size:18px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.5em}
-.value b{font-weight:700}
+.value b{font-weight:600}
 .value small{color:var(--mut);font-size:14px}
 .wgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px 32px}
-h3{font-size:15px;font-weight:700;margin:0 0 2px}
+h3{font-size:14px;font-weight:600;margin:0 0 4px}
 .wnote{color:var(--mut);font-size:12px;margin:0 0 8px;min-height:3em}
 .wtab td,.wtab th{padding:6px 8px}
 .wtab td.t{max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
 .wtab tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
 .wtab tbody tr{cursor:default}
-.burn{display:grid;gap:10px;margin-top:6px}
+.h3m{font-size:12px;font-weight:400;color:var(--mut);margin-left:8px;white-space:nowrap}
+.wgrid h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.burn{display:grid;gap:12px;margin-top:8px}
 .burn h4{font-size:12px;font-weight:600;color:var(--mut);margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbar{display:flex;height:10px;border-radius:3px;overflow:hidden;gap:1px;background:var(--grid)}
 .sbar i{display:block;height:100%}
-.slg{font-size:12px;color:var(--mut);margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.5em}
+.slg{font-size:12px;color:var(--mut);margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.5em}
 .slg b{color:var(--ink);font-weight:600}
 .limits{color:var(--mut);font-size:12px;margin:12px 0 0}
 .notice p{margin:0;flex:1}
@@ -98,7 +101,7 @@ h3{font-size:15px;font-weight:700;margin:0 0 2px}
 .notice button{flex:none;width:32px;height:32px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:16px;cursor:pointer}
 .tbtn[aria-pressed=true]{color:var(--ink);background:var(--accw);border-color:color-mix(in oklab,var(--acc) 40%,transparent)}
 .bs{font-size:14px;font-weight:600;color:var(--mut);letter-spacing:0}
-.r{display:grid;grid-template-columns:minmax(6em,9em) minmax(0,1fr) 4.5em 3em;gap:10px;align-items:center;padding:5px 6px;margin:0 -6px;border-radius:6px;font-size:13px;cursor:pointer;border:0;background:none;color:inherit;font-family:inherit;text-align:left;width:calc(100% + 12px)}
+.r{display:grid;grid-template-columns:minmax(6em,9em) minmax(0,1fr) 4.5em 3em;gap:12px;align-items:center;padding:6px 8px;margin:0 -8px;border-radius:6px;font-size:13px;cursor:pointer;border:0;background:none;color:inherit;font-family:inherit;text-align:left;width:calc(100% + 16px)}
 .r:hover{background:var(--hov)}
 .r.on{background:var(--accw)}
 .rows.filtered .r:not(.on):not(.static){opacity:.5}
@@ -113,7 +116,7 @@ h3{font-size:15px;font-weight:700;margin:0 0 2px}
 .cell:hover,.cell:focus{outline:2px solid var(--ink);outline-offset:-1px}
 .heat .hh{text-align:center;font-size:11px}
 .hl{display:flex;align-items:center}
-.hlg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-top:12px;flex-wrap:wrap}
+.hlg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:12px;flex-wrap:wrap}
 .hlg i{width:22px;height:12px;border-radius:2px;display:inline-block}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
@@ -124,23 +127,23 @@ th button:hover,th button:focus-visible{color:var(--ink)}
 td{border-bottom:1px solid var(--rule);padding:8px;vertical-align:middle}
 tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--hov)}
-td.t{max-width:28em;font-weight:600}
+td.t{max-width:28em;font-weight:500}
 td.nw{white-space:nowrap}
 .cb{display:flex;align-items:center;gap:8px;justify-content:flex-end}
-.cb i{display:block;height:6px;background:var(--acc);border-radius:3px;opacity:.75}
+.cb i{display:block;height:6px;background:var(--acct);border-radius:3px}
 .mix{display:flex;height:8px;width:64px;gap:1px;border-radius:2px;overflow:hidden}
 .btn{font:inherit;font-size:13px;color:var(--ink);background:var(--surf);border:1px solid var(--rule);border-radius:8px;min-height:36px;padding:0 14px;cursor:pointer}
 .btn:hover{background:var(--hov)}
 .search{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--faint);border-radius:8px;padding:6px 12px;min-height:40px;width:min(280px,100%)}
 @media(min-width:601px){.sbox{min-height:400px}}
-details.tk{border:1px solid var(--rule);border-radius:10px;padding:0 18px}
-details.tk summary{cursor:pointer;padding:14px 0;font-size:16px;font-weight:600;list-style-position:outside}
+details.tk{border:1px solid var(--rule);border-radius:12px;padding:0 20px}
+details.tk summary{cursor:pointer;padding:16px 0;font-size:16px;font-weight:600;list-style-position:outside}
 details.tk summary span{color:var(--mut);font-weight:400;font-size:13px;margin-left:8px}
 .sm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:4px 0 8px}
 .sm h3{font-size:13px;margin:0;font-weight:600}
-.sm .tot{font-size:20px;font-weight:700;margin:2px 0 4px}
+.sm .tot{font-size:20px;font-weight:600;margin:2px 0 4px}
 .sm .fig{height:110px}
-.save{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;border-top:1px solid var(--rule);padding:16px 0 18px;align-items:center}
+.save{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;border-top:1px solid var(--rule);padding:16px 0 20px;align-items:center}
 footer{margin-top:40px;border-top:1px solid var(--rule);padding:24px 0 40px;color:var(--mut);font-size:13px}
 .as{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 32px}
 .as p{margin:0 0 10px}
@@ -151,10 +154,10 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding:24px 0 40px;colo
 #tip .lk{margin-right:6px;vertical-align:middle;height:3px}
 dialog{border:0;border-radius:12px;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100svh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 dialog::backdrop{background:rgba(10,12,16,.5)}
-.dlg{padding:22px}
+.dlg{padding:24px}
 .x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
-.dfig{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:14px 0 18px}
-.dfig div{background:var(--surf);border-radius:8px;padding:10px 12px}
+.dfig{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+.dfig div{background:var(--surf);border-radius:8px;padding:12px}
 .dfig b{display:block;font-size:20px;white-space:nowrap}
 .dfig small{color:var(--mut);font-size:12px}
 .empty{color:var(--mut);padding:18px 0}
@@ -195,7 +198,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
           <div class="scroll" style="margin-top:10px"><table class="wtab" id="wtop"></table></div>
         </div>
         <div>
-          <h3>Weeks</h3><p class="wnote" id="wkS"></p>
+          <h3>Weeks <span class="h3m" id="wkM"></span></h3><p class="wnote" id="wkS"></p>
           <div class="fig" id="wk" style="height:170px"><svg role="img" aria-label="Cost per week"></svg></div>
           <h3 style="margin-top:14px">What burned the most</h3>
           <div class="burn" id="burn"></div>
@@ -359,20 +362,6 @@ function header() {
   if (short) $('histT').innerHTML = '<b>Your history starts ' + fDay(FIRST) + ' ' + new Date(FIRST).getFullYear() + '</b> because Claude Code deletes logs older than 30 days by default. To keep more, add <code>"cleanupPeriodDays": 365</code> to <code>~/.claude/settings.json</code> (Windows: <code>%USERPROFILE%\\.claude\\settings.json</code>). This doesn\'t bring back logs that are already deleted.';
 }
 
-function spark(el, pts, opt) {
-  opt = opt || {};
-  mount(el, (svg, W, H) => {
-    const n = pts.length; if (!n) { svg.innerHTML = ''; return; }
-    const all = pts.concat(opt.proj ? [opt.proj[1]] : []), max = Math.max(...all, 0) || 1;
-    const nn = opt.total || n;
-    const x = i => nn <= 1 ? W / 2 : 2 + i / (nn - 1) * (W - 4), y = v => H - 3 - v / max * (H - 8);
-    const line = pts.map((v, i) => (i ? 'L' : 'M') + x(i) + ',' + y(v)).join(' ');
-    let s = '<path d="' + line + ' L' + x(n - 1) + ',' + (H - 1) + ' L' + x(0) + ',' + (H - 1) + 'Z" fill="var(--accw)"/><path d="' + line + '" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-    if (opt.proj) s += '<path d="M' + x(n - 1) + ',' + y(pts[n - 1]) + ' L' + x(nn - 1) + ',' + y(opt.proj[1]) + '" stroke="var(--acc)" stroke-width="2" stroke-dasharray="3 3" fill="none"/><circle cx="' + x(nn - 1) + '" cy="' + y(opt.proj[1]) + '" r="3" fill="var(--acc)"/>';
-    s += '<circle cx="' + x(n - 1) + '" cy="' + y(pts[n - 1]) + '" r="3" fill="var(--acc)"/>';
-    svg.innerHTML = s;
-  });
-}
 function deltaText(cur, prev, kind) {
   if (S.preset === 'all') return 'Whole log, no earlier period';
   if (!PREV) return 'No logs for the ' + PREVL[S.preset];
@@ -388,21 +377,13 @@ function tiles() {
   { let c = 0; for (let k = 0; k < N; k++) if (TS[k] >= lastM && TS[k] < pr.monthStart && include(k)) c += COST[k];
     const lm = MON[new Date(lastM).getMonth()];
     lastTxt = lastM < P.dayStart(FIRST) ? (c ? '<b>' + usd(c) + '</b> logged in ' + lm + ' (from ' + fDay(FIRST) + ')' : 'No logs for ' + lm) : deltaHtml(P.delta(pr.projected, c), 'vs ' + usd(c) + ' in ' + lm); }
-  const dailyC = DAYS.map(d => { const x = A.days.get(dKey(d)); return x ? sum(x.c) : 0; });
-  let run = 0, act = 0; const avg = DAYS.map((d, i) => { if (dailyC[i] > 0) { run += dailyC[i]; act++; } return act ? run / act : 0; });
-  const share = DAYS.map(d => { const x = A.days.get(dKey(d)); return x && (x.i + x.w + x.r) ? x.r / (x.i + x.w + x.r) : 0; });
-  const mDays = dayList(pr.monthStart, ASOF); let mr = 0;
-  const mtdPts = new Array(mDays.length).fill(0);
-  { const byDay = new Map(); for (let k = 0; k < N; k++) if (TS[k] >= pr.monthStart && TS[k] <= ASOF && include(k)) byDay.set(dKey(TS[k]), (byDay.get(dKey(TS[k])) || 0) + COST[k]);
-    mDays.forEach((d, i) => { mr += byDay.get(dKey(d)) || 0; mtdPts[i] = mr; }); }
   const T = [
-    ['API-equivalent cost', usd(A.cost), 'USD, ' + LABEL[S.preset].toLowerCase(), deltaText(A.cost, PREV && PREV.cost), el => spark(el, dailyC)],
-    ['Projected month-end', usd(pr.projected), 'USD for ' + mName0 + ' at the last ' + Math.round(pr.span) + ' days\' pace', lastTxt, el => spark(el, mtdPts, { total: pr.daysInMonth, proj: [pr.daysInMonth - 1, pr.projected] })],
-    ['Cost per active day', usd(perDay), 'USD per day with use (' + A.active + ' of ' + DAYS.length + ')', deltaText(perDay, pPer), el => spark(el, avg)],
-    ['Cache-read share', pct(A.share), 'of input tokens read from cache', deltaText(A.share, PREV && PREV.share, 'pts'), el => spark(el, share)],
+    ['API-equivalent cost', usd(A.cost), 'USD, ' + LABEL[S.preset].toLowerCase(), deltaText(A.cost, PREV && PREV.cost)],
+    ['Projected month-end', usd(pr.projected), 'USD for ' + mName0 + ' at the last ' + Math.round(pr.span) + ' days\' pace', lastTxt],
+    ['Cost per active day', usd(perDay), 'USD per day with use (' + A.active + ' of ' + DAYS.length + ')', deltaText(perDay, pPer)],
+    ['Cache-read share', pct(A.share), 'of input tokens read from cache', deltaText(A.share, PREV && PREV.share, 'pts')],
   ];
-  $('tiles').innerHTML = T.map((t, i) => '<div class="tile"><p class="cap">' + t[0] + '</p><p class="val">' + t[1] + '</p><p class="unit">' + t[2] + '</p><p class="dl">' + t[3] + '</p><div class="spark" id="sp' + i + '"><svg aria-hidden="true"></svg></div></div>').join('');
-  T.forEach((t, i) => t[4]($('sp' + i)));
+  $('tiles').innerHTML = T.map((t, i) => '<div class="tile"><p class="cap">' + t[0] + '</p><p class="val">' + t[1] + '</p><p class="unit">' + t[2] + '</p><p class="dl">' + t[3] + '</p></div>').join('');
 }
 function deltaHtml(d, tail) { return d === null ? tail : '<b>' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(Math.round(d * 100)) + '%</b> ' + tail; }
 
@@ -533,7 +514,6 @@ function shares(mp, name, col) {
   return '<div class="sbar">' + L.map(x => '<i style="flex:' + x.v / tot + ';background:' + x.col + '" title="' + esc(x.name) + ' ' + pct(x.v / tot) + '"></i>').join('') + '</div>' +
     '<p class="slg">' + L.map(x => '<b>' + esc(x.name) + '</b> ' + pct(x.v / tot)).join(' · ') + '</p>';
 }
-const PROJ_SHADES = [100, 66, 40];
 function usageWindows() {
   const all = Wn.windows(TS, k => include(k));
   const inR = all.filter(w => w.first >= R.start && w.first <= R.end).map(winStats);
@@ -552,7 +532,7 @@ function usageWindows() {
     let o = plotRect(F);
     for (let g = 0; g <= max; g += st) o += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--grid)"/><text x="' + (mL - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + usd(g).replace('.00', '') + '</text>';
     inR.forEach((w, i) => { const a = Math.max(x(w.start), mL), b = Math.min(x(w.end), mL + PW), isLast = last && w.start === last.start;
-      o += '<rect x="' + a + '" y="' + y(w.c) + '" width="' + Math.max(2, b - a - 1) + '" height="' + (y(0) - y(w.c)) + '" fill="' + (isLast ? 'var(--acc)' : 'color-mix(in oklab,var(--acc) 38%,var(--bg))') + '" rx="1"/>'; });
+      o += '<rect x="' + a + '" y="' + y(w.c) + '" width="' + Math.max(2, b - a - 1) + '" height="' + (y(0) - y(w.c)) + '" fill="' + (isLast ? 'var(--acc)' : 'var(--bar2)') + '" rx="1"/>'; });
     o += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--faint)"/>';
     if (last && last.end > t0) { const lx = Math.min(x(last.start), mL + PW), ly = y(last.c);
       o += narrow ? '' : '<text class="k" x="' + (mL + PW + 6) + '" y="' + (ly + 4) + '">' + (live ? 'Now ' : 'Latest ') + fm(last.c) + '</text>'; }
@@ -574,13 +554,14 @@ function usageWindows() {
   const wTok = Wn.weekTotals(TS, rowTok, k => include(k), FIRST, ASOF);
   const typ = Wn.typicalWeek(weeks, FIRST, ASOF), typT = Wn.typicalWeek(wTok, FIRST, ASOF), cur = weeks[weeks.length - 1], curT = wTok[wTok.length - 1];
   const fw = usdG(weeks.map(w => w.total).concat(typ.median || 0));
-  $('wkS').innerHTML = cur ? '<b>This week so far: ' + fw(cur.total) + '</b> (' + tok(curT.total) + ' tokens) · ' + (typ.full ? 'typical week (dashed line): ' + fw(typ.median) + ' (' + tok(typT.median) + ' tokens; median of ' + typ.full + ' full week' + (typ.full === 1 ? '' : 's') + ')' : 'no full week logged yet') + '. Weeks start Monday.' : 'No use logged.';
+  $('wkS').innerHTML = cur ? '<b>This week so far: ' + fw(cur.total) + '</b> · ' + tok(curT.total) + ' tokens<br>' + (typ.full ? 'Typical week (dashed): ' + fw(typ.median) + ' · ' + tok(typT.median) + ' tokens' : 'No full week logged yet') : 'No use logged.';
+  $('wkM').textContent = 'Monday to Sunday' + (typ.full ? ' · typical = median of ' + typ.full + ' full week' + (typ.full === 1 ? '' : 's') : '');
   mount($('wk'), (svg, W, H) => {
     const F = frame(W, H), { narrow, mL, mT, PW, PH } = F, n = weeks.length || 1;
     const max = Math.max(0, typ.median || 0, ...weeks.map(w => w.total)) * 1.12 || 1, st = step(max, 3), slot = PW / n, bw = Math.min(40, slot * 0.7), y = v => mT + PH - v / max * PH;
     let o = plotRect(F);
     for (let g = 0; g <= max; g += st) o += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--grid)"/><text x="' + (mL - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + usd(g).replace('.00', '') + '</text>';
-    weeks.forEach((w, i) => { const isCur = i === weeks.length - 1; o += '<path d="' + topPath(mL + i * slot + (slot - bw) / 2, y(w.total), bw, y(0) - y(w.total), 3) + '" fill="' + (isCur ? 'var(--acc)' : 'color-mix(in oklab,var(--acc) 38%,var(--bg))') + '"/>'; });
+    weeks.forEach((w, i) => { const isCur = i === weeks.length - 1; o += '<path d="' + topPath(mL + i * slot + (slot - bw) / 2, y(w.total), bw, y(0) - y(w.total), 3) + '" fill="' + (isCur ? 'var(--acc)' : 'var(--bar2)') + '"/>'; });
     o += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--faint)"/>';
     if (typ.full) { const yy = y(typ.median); o += '<line x1="' + mL + '" x2="' + (mL + PW) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>'; }
     const every = Math.ceil(n / (narrow ? 3 : 5)); for (let i = 0; i < n; i += every) o += '<text x="' + (mL + i * slot + slot / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + fDay(weeks[i].start) + '</text>';
@@ -593,14 +574,14 @@ function usageWindows() {
   const pm = new Map(), mm = new Map(); for (const w of busiest) { for (const [k, v] of w.p) pm.set(k, (pm.get(k) || 0) + v); for (const [k, v] of w.m) mm.set(k, (mm.get(k) || 0) + v); }
   const wInR = weeks.filter(w => w.end > R.start && w.start <= R.end), bw = wInR.slice().sort((a, b) => b.total - a.total)[0];
   const wp = new Map(), wm = new Map(); if (bw) for (let k = 0; k < N; k++) if (TS[k] >= bw.start && TS[k] < bw.end && include(k)) { const p = D.sessions[C.s[k]][1]; wp.set(p, (wp.get(p) || 0) + COST[k]); wm.set(C.m[k], (wm.get(C.m[k]) || 0) + COST[k]); }
-  const pc = (k, i) => 'color-mix(in oklab,var(--acc) ' + PROJ_SHADES[i] + '%,var(--bg))';
+  const pc = (k, i) => ['var(--acc)', 'var(--bar)', 'var(--bar2)'][i];
   const block = (title, p, m) => '<div><h4>' + title + '</h4>' + (p.size ? shares(p, k => pName(k), pc) + shares(m, k => mName(k), k => mCol(k)) : '<div class="sbar"></div><p class="slg">No use.</p><div class="sbar"></div><p class="slg"></p>') + '</div>';
   $('burn').innerHTML = block('In your ' + (busiest.length || 5) + ' busiest windows: projects, then models', pm, mm) + block(bw ? 'In your busiest week (from ' + fDay(bw.start) + ')' : 'In your busiest week', wp, wm);
 }
 
 function rowsHtml(list, total, kind) {
   const max = Math.max(...list.map(x => x.c), 0) || 1, fm = usdG(list.map(x => x.c));
-  return list.map(x => '<button class="r' + (x.static ? ' static' : '') + (x.on ? ' on' : '') + '" data-' + kind + '="' + (x.id === undefined ? '' : x.id) + '"' + (x.static ? ' tabindex="-1"' : '') + '><span class="nm">' + (x.col ? '<i class="sw" style="background:' + x.col + '"></i>' : '') + '<span>' + esc(x.name) + '</span></span><span class="tr"><i style="width:' + (x.c / max * 100) + '%;background:' + (x.col || 'var(--acc)') + '"></i></span><span class="num">' + fm(x.c) + '</span><span class="num" style="color:var(--mut);font-weight:400">' + pct(x.c / (total || 1)) + '</span></button>').join('');
+  return list.map(x => '<button class="r' + (x.static ? ' static' : '') + (x.on ? ' on' : '') + '" data-' + kind + '="' + (x.id === undefined ? '' : x.id) + '"' + (x.static ? ' tabindex="-1"' : '') + '><span class="nm">' + (x.col ? '<i class="sw" style="background:' + x.col + '"></i>' : '') + '<span>' + esc(x.name) + '</span></span><span class="tr"><i style="width:' + (x.c / max * 100) + '%;background:' + (x.col || (x.on ? 'var(--acc)' : 'var(--acct)')) + '"></i></span><span class="num">' + fm(x.c) + '</span><span class="num" style="color:var(--mut);font-weight:400">' + pct(x.c / (total || 1)) + '</span></button>').join('');
 }
 function models() {
   const A = ALLM, list = MORD.filter(m => A.models[m].n > 0).map(m => ({ id: m, name: mName(m), c: A.models[m].c, col: mCol(m), on: S.model === m, x: A.models[m] })).sort((a, b) => b.c - a.c);
@@ -618,7 +599,7 @@ function heat() {
   const A = CUR, vals = [].concat(...A.heat.map(r => Array.from(r))), nz = vals.filter(v => v > 0).sort((a, b) => a - b);
   const th = [0.2, 0.4, 0.6, 0.8].map(q => nz.length ? nz[Math.min(nz.length - 1, Math.floor(q * nz.length))] : 0);
   const lvl = v => v <= 0 ? -1 : th.filter(t => v > t).length; // 0..4
-  const shade = l => l < 0 ? 'var(--grid)' : 'color-mix(in oklab,var(--acc) ' + [20, 38, 56, 76, 100][l] + '%,var(--bg))';
+  const shade = l => l < 0 ? 'var(--grid)' : 'var(--heat' + l + ')'; // one plum hue, light to dark (validated per mode)
   let h = '<span></span>' + Array.from({ length: 24 }, (_, i) => '<span class="hh">' + (i % 3 === 0 ? i : '') + '</span>').join('');
   A.heat.forEach((r, d) => { h += '<span class="hl">' + DN[d] + '</span>' + Array.from(r, (v, hr) => '<span class="cell" tabindex="0" data-d="' + d + '" data-h="' + hr + '" style="background:' + shade(lvl(v)) + '" aria-label="' + DN[d] + ' ' + pad(hr) + ':00 ' + usd(v) + '"></span>').join(''); });
   $('heat').innerHTML = h;

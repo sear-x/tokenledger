@@ -40,7 +40,7 @@ There is nothing to install: the tool has no dependencies and no build step.
   - **What burned the most:** the share by project and by model in your busiest windows and your busiest week.
   - Anthropic doesn't publish exact limits, so tokenledger never shows a "% of your limit". These are your own peaks.
 - **Where it goes:** model mix, a **weekday × hour heatmap**, **top projects**, and a **sessions table**. The table is searchable and sortable; click a session for its timeline and per-model tokens.
-- **Headline tiles:** cost at API list prices, projected month-end, cost per active day and cache-read share. Each shows the change against the previous period and a small trend line.
+- **Headline tiles:** cost at API list prices, projected month-end, cost per active day and cache-read share. Each shows the change against the previous period.
 - **One value line** under the header, such as "Your $100 plan gave you $382.51 of use at API prices (4× its price)". It follows the plan you pick (Pro $20, Max $100, Max $200 or None).
 - **Cost charts:** a running total against the plan's prorated price (the default), and daily and monthly views by model.
 - **Tokens and cache:** input, output, cache writes and cache reads, plus how much prompt caching saved.

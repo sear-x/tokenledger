@@ -1,11 +1,11 @@
 // Takes screenshots of a tokenledger page with Edge or Chrome in headless mode (no packages;
 // uses Node's built-in WebSocket and the browser's DevTools protocol). Opens only the local file.
-//   node test/screenshots.js [page.html] [out folder] [set: all|chart|readme|plans|sweep]
+//   node test/screenshots.js [page.html] [out folder] [set: all|chart|readme|plans|sweep|design]
 // Defaults: ./claude-usage.html in the repo, PNGs to screenshots/ (git-ignored).
 // It captures WHATEVER page you give it: a page built from your own logs shows your real
 // project names and costs. Only commit screenshots of --demo pages (docs/ uses those).
 // Browser path: EDGE env var, else the usual Windows Edge location. SHOT_TZ sets the time zone.
-const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
+const { spawn, execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const EDGE = process.env.EDGE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const root = path.join(__dirname, '..');
 const pageFile = path.resolve(process.argv[2] || path.join(root, 'claude-usage.html')), out = path.resolve(process.argv[3] || path.join(root, 'screenshots')), SET = process.argv[4] || 'all';
@@ -73,17 +73,46 @@ const MAIN = [
   { name: '1440-session-detail', w: 1440, scheme: 'light', full: false, act: "document.querySelector('#sess tbody tr[data-s]').click()" },
   { name: '1440-tokens-open-7d', w: 1440, scheme: 'dark', full: true, act: "document.querySelector('#presets [data-p=\"7d\"]').click(); document.getElementById('tk').open = true" },
 ];
-const SHOTS = SET === 'chart' ? CHART : SET === 'readme' ? README : SET === 'plans' ? PLANS : SET === 'sweep' ? SWEEP : MAIN.concat(CHART);
+// Design set: whole pages (they end at the page's own bottom edge) plus the charts crop.
+// Use SHOT_PREFIX=before- / after- to compare a change.
+const DESIGN = [
+  { name: PREFIX + 'unslop-1440-light', w: 1440, scheme: 'light', full: true },
+  { name: PREFIX + 'unslop-1440-dark', w: 1440, scheme: 'dark', full: true },
+  { name: PREFIX + 'unslop-375', w: 375, scheme: 'light', full: true, mobile: true },
+  { name: PREFIX + 'unslop-1440-charts', w: 1440, scheme: 'light', crop: ['#main', '#heat'] },
+];
+const SETS = { chart: CHART, readme: README, plans: PLANS, sweep: SWEEP, design: DESIGN, all: MAIN.concat(CHART) };
+if (!SETS[SET]) { console.error('unknown set: ' + SET + ' (use ' + Object.keys(SETS).join(', ') + ')'); process.exit(1); }
+const SHOTS = SETS[SET];
 const metrics = {};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// One fixed browser profile folder, reused by every run and deleted once Edge has exited,
+// so runs never pile up temporary profiles (each one is hundreds of MB).
+const PROFILE = path.join(os.tmpdir(), 'tokenledger-edge-profile');
+// Ends Edge and waits until the process (and on Windows its whole process tree) has exited.
+async function stopBrowser(br, ws, cmd) {
+  if (br.exitCode !== null || br.signalCode !== null) return;
+  const exited = new Promise(r => br.once('exit', r));
+  try { if (cmd) await Promise.race([cmd('Browser.close'), sleep(3000)]); } catch {}
+  try { ws && ws.close(); } catch {}
+  if (await Promise.race([exited.then(() => true), sleep(5000).then(() => false)])) return;
+  if (process.platform === 'win32') { try { execFileSync('taskkill', ['/PID', String(br.pid), '/T', '/F'], { stdio: 'ignore' }); } catch {} } else br.kill('SIGKILL');
+  await Promise.race([exited, sleep(5000)]);
+}
+async function removeProfile() {
+  for (let i = 0; i < 10 && fs.existsSync(PROFILE); i++) { try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch { await sleep(500); } }
+  if (fs.existsSync(PROFILE)) console.error('could not delete the browser profile folder:', PROFILE);
+}
 (async () => {
   fs.mkdirSync(out, { recursive: true });
-  const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'ccu-edge-'));
-  const br = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--remote-debugging-port=' + PORT, '--user-data-dir=' + prof, 'about:blank'], { stdio: 'ignore' });
+  fs.mkdirSync(PROFILE, { recursive: true });
+  const br = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--disable-component-update', '--disable-extensions', '--disable-background-networking', '--no-default-browser-check', '--remote-debugging-port=' + PORT, '--user-data-dir=' + PROFILE, 'about:blank'], { stdio: 'ignore' });
+  let ws = null, cmd = null;
+  try {
   let target;
   for (let i = 0; i < 50 && !target; i++) { await sleep(200); try { target = (await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json()).find(t => t.type === 'page'); } catch {} }
   if (!target) throw new Error('Edge did not start');
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise(r => ws.addEventListener('open', r, { once: true }));
   let id = 0; const wait = new Map(), errors = [];
   ws.addEventListener('message', e => { const m = JSON.parse(e.data);
@@ -91,7 +120,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text);
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value || a.description).join(' '));
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(m.params.entry.text + ' ' + (m.params.entry.url || '')); });
-  const cmd = (method, params = {}) => new Promise((res, rej) => { const i = ++id; wait.set(i, m => m.error ? rej(new Error(method + ': ' + m.error.message)) : res(m.result)); ws.send(JSON.stringify({ id: i, method, params })); });
+  cmd = (method, params = {}) => new Promise((res, rej) => { const i = ++id; wait.set(i, m => m.error ? rej(new Error(method + ': ' + m.error.message)) : res(m.result)); ws.send(JSON.stringify({ id: i, method, params })); });
   await cmd('Page.enable'); if (process.env.SHOT_TZ) await cmd('Emulation.setTimezoneOverride', { timezoneId: process.env.SHOT_TZ }); await cmd('Runtime.enable'); await cmd('Log.enable');
   for (const s of SHOTS) {
     const h = s.h || 900;
@@ -111,6 +140,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   if (Object.keys(metrics).length) { const mf = path.join(out, PREFIX + 'metrics-' + SET + '.json'); fs.writeFileSync(mf, JSON.stringify(metrics, null, 1)); console.log('measurements:', mf); }
   console.log(errors.length ? 'PAGE ERRORS:\n' + errors.join('\n') : 'no page errors');
-  ws.close(); br.kill();
-  await sleep(500); try { fs.rmSync(prof, { recursive: true, force: true }); } catch {}
-})().catch(e => { console.error(e.message); process.exit(1); });
+  } finally {
+    await stopBrowser(br, ws, cmd);
+    await removeProfile();
+  }
+})().catch(e => { console.error(e.message); process.exitCode = 1; });
